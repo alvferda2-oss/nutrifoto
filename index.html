@@ -170,31 +170,74 @@ $('mealDate').value=today();$('historyDate').value=today();$('exerciseDate').val
 function sum(list){return list.reduce((a,m)=>({kcal:a.kcal+num(m.kcal),protein:a.protein+num(m.protein),carbs:a.carbs+num(m.carbs),fat:a.fat+num(m.fat)}),{kcal:0,protein:0,carbs:0,fat:0})}
 function macroGoalRow(label,value,goal,key){if(!goal)return '<div style="margin:11px 0"><div class="row between small"><b>'+label+'</b><span class="muted">'+fmt(value)+' g · Sin objetivo</span></div><div class="progress" style="margin-top:6px"><i style="width:0%"></i></div></div>';let pct=value/goal*100,remaining=goal-value,status=remaining>0?'Faltan '+fmt(remaining)+' g':remaining===0?'Objetivo alcanzado':'Superado en '+fmt(-remaining)+' g';return '<div style="margin:11px 0"><div class="row between small"><b>'+label+'</b><span>'+fmt(value)+' / '+fmt(goal)+' g</span></div><div class="progress" style="margin-top:6px"><i style="width:'+Math.min(100,pct)+'%"></i></div><div class="row between small muted" style="margin-top:4px"><span>'+status+'</span><span>'+Math.round(pct)+'%</span></div></div>'}
 function renderMacroGoals(s){let goals=[['Proteínas',s.protein,num(settings.goalProtein)],['Hidratos',s.carbs,num(settings.goalCarbs)],['Grasas',s.fat,num(settings.goalFat)]],configured=goals.filter(x=>x[2]>0);$('macroProgress').innerHTML=goals.map(x=>macroGoalRow(x[0],x[1],x[2])).join('');if(!configured.length){$('macroAdvice').textContent='Configura uno o varios objetivos de macros en Ajustes. El seguimiento es orientativo.';return}let missing=configured.filter(x=>x[2]>x[1]),over=configured.filter(x=>x[1]>x[2]);$('macroAdvice').textContent=missing.length?'Para alcanzar tus objetivos configurados: '+missing.map(x=>x[0].toLowerCase()+' '+fmt(x[2]-x[1])+' g').join(' · ')+'.':over.length?'Has superado los objetivos de '+over.map(x=>x[0].toLowerCase()).join(' y ')+'. Puedes revisar el resto de tu día sin necesidad de compensaciones extremas.':'Has alcanzado todos los objetivos de macros que has configurado.'}
+const nutritionFoods=[
+ {id:'chicken',name:'Pechuga de pollo cocinada',unit:'g',kcal:165,protein:31,carbs:0,fat:3.6,max:200,macro:'protein'},
+ {id:'tuna',name:'Atún al natural escurrido',unit:'g',kcal:116,protein:26,carbs:0,fat:1,max:160,macro:'protein'},
+ {id:'skyr',name:'Skyr natural',unit:'g',kcal:63,protein:11,carbs:4,fat:.2,max:250,macro:'protein'},
+ {id:'oats',name:'Copos de avena',unit:'g',kcal:389,protein:16.9,carbs:66.3,fat:6.9,max:60,macro:'carbs'},
+ {id:'rice',name:'Arroz cocido',unit:'g',kcal:130,protein:2.7,carbs:28,fat:.3,max:200,macro:'carbs'},
+ {id:'banana',name:'Plátano',unit:'g',kcal:89,protein:1.1,carbs:22.8,fat:.3,max:150,macro:'carbs'},
+ {id:'almonds',name:'Almendras',unit:'g',kcal:579,protein:21.2,carbs:21.6,fat:49.9,max:30,macro:'fat'},
+ {id:'avocado',name:'Aguacate',unit:'g',kcal:160,protein:2,carbs:8.5,fat:14.7,max:100,macro:'fat'},
+ {id:'oliveoil',name:'Aceite de oliva',unit:'g',kcal:884,protein:0,carbs:0,fat:100,max:15,macro:'fat'}
+];
+window.addSuggestedFood=(id,grams)=>{
+ const f=nutritionFoods.find(x=>x.id===id);if(!f)return;
+ const g=Math.max(1,Math.round(num(grams)));
+ const factor=g/100;
+ meals.push(createMeal(f.name+' ('+g+' g)',f.kcal*factor,f.protein*factor,f.carbs*factor,f.fat*factor,'Otro',today()));
+ persist();renderHome();alert('Añadido al diario: '+f.name+' ('+g+' g).');
+};
 function renderNutritionAssistant(){
  const box=$('nutritionAdvice'),out=$('nutritionSuggestions');
  const day=meals.filter(m=>m.date===today()),consumed=sum(day),exercise=exercises.filter(x=>x.date===today()).reduce((a,x)=>a+num(x.kcal),0);
  const kcalLeft=Math.max(0,(num(settings.target)||2000)+exercise-consumed.kcal);
  const goals=[{key:'protein',label:'proteínas',goal:num(settings.goalProtein),current:consumed.protein},{key:'carbs',label:'hidratos',goal:num(settings.goalCarbs),current:consumed.carbs},{key:'fat',label:'grasas',goal:num(settings.goalFat),current:consumed.fat}].filter(x=>x.goal>0);
  out.innerHTML='';
- if(!goals.length){box.textContent='Para recibir recomendaciones, configura al menos un objetivo de macronutrientes en Ajustes.';return}
+ if(!goals.length){box.textContent='Configura al menos un objetivo de macronutrientes en Ajustes para recibir recomendaciones.';return}
  const deficits=goals.map(x=>({...x,remaining:Math.max(0,x.goal-x.current)}));
  const stillMissing=deficits.filter(x=>x.remaining>0);
  if(!stillMissing.length){box.textContent='¡Has alcanzado los objetivos de macros que tienes configurados! No necesitas añadir comida por obligación.';return}
- if(kcalLeft<=0){box.textContent='No quedan calorías disponibles según tu objetivo y actividad registrada. No hay recetas que recomendar por ahora; no hace falta compensar ni forzar una comida.';return}
- if(!favorites.length){box.textContent='Todavía no tienes recetas guardadas. Guarda recetas en Favoritos y aparecerán aquí las que mejor encajen.';return}
+ if(kcalLeft<=0){box.textContent='No quedan calorías disponibles según tu objetivo y actividad registrada. No hace falta forzar ni compensar una comida.';return}
+ box.textContent='Te quedan aproximadamente '+fmt(kcalLeft)+' kcal contando la actividad registrada. Te faltan: '+stillMissing.map(x=>x.label+' ('+fmt(x.remaining)+' g)').join(', ')+'.';
+ let html='';
  const candidates=favorites.map(f=>{
-  const kcal=num(f.kcal), macros={protein:num(f.protein),carbs:num(f.carbs),fat:num(f.fat)};
+  const kcal=num(f.kcal),macros={protein:num(f.protein),carbs:num(f.carbs),fat:num(f.fat)};
   if(kcal<=0||kcal>kcalLeft)return null;
   let weighted=0,totalWeight=0;
-  deficits.forEach(d=>{let weight=Math.min(1,d.remaining/Math.max(d.goal,1));totalWeight+=weight;let contribution=Math.min(macros[d.key],d.remaining)/Math.max(d.remaining,1);weighted+=contribution*weight});
-  const macroScore=totalWeight?weighted/totalWeight:0;
-  const calorieFit=1-(kcal/Math.max(kcalLeft,1))*.18;
-  return {f,score:macroScore*calorieFit,kcal,macros};
+  deficits.forEach(d=>{let weight=Math.min(1,d.remaining/Math.max(d.goal,1));totalWeight+=weight;weighted+=(Math.min(macros[d.key],d.remaining)/Math.max(d.remaining,1))*weight});
+  return {f,score:(totalWeight?weighted/totalWeight:0)*(1-(kcal/Math.max(kcalLeft,1))*.18),kcal,macros};
  }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,3);
- box.textContent='Te quedan aproximadamente '+fmt(kcalLeft)+' kcal contando la actividad registrada. Prioridad actual: '+stillMissing.map(x=>x.label+' ('+fmt(x.remaining)+' g)').join(', ')+'. Estas recetas son las que mejor encajan entre tus Favoritos.';
- if(!candidates.length){out.innerHTML='<p class="muted small">Ninguna receta guardada cabe en las calorías disponibles. Puedes revisar el objetivo o elegir otra receta manualmente en Favoritos.</p>';return}
- out.innerHTML=candidates.map((c,i)=>'<div class="meal"><div class="meal-icon">'+(i===0?'🥇':i===1?'🥈':'🥉')+'</div><div class="grow"><div class="meal-title">'+esc(c.f.name)+'</div><div class="meal-meta">'+fmt(c.kcal)+' kcal · P '+fmt(c.macros.protein)+' g · HC '+fmt(c.macros.carbs)+' g · G '+fmt(c.macros.fat)+' g</div><div class="meal-actions"><button class="ghost" onclick="addFavoriteToDiary(\''+esc(c.f.id)+'\')">Añadir 1 ración al diario</button></div></div></div>').join('');
+ if(candidates.length){
+  html+='<h3 style="margin-top:14px">🍽️ Recetas de tus Favoritos</h3>';
+  html+=candidates.map((c,i)=>'<div class="meal"><div class="meal-icon">'+(i===0?'🥇':i===1?'🥈':'🥉')+'</div><div class="grow"><div class="meal-title">'+esc(c.f.name)+'</div><div class="meal-meta">'+fmt(c.kcal)+' kcal · P '+fmt(c.macros.protein)+' g · HC '+fmt(c.macros.carbs)+' g · G '+fmt(c.macros.fat)+' g</div><div class="meal-actions"><button class="ghost" onclick="addFavoriteToDiary(\''+esc(c.f.id)+'\')">Añadir 1 ración al diario</button></div></div></div>').join('');
+ }else{
+  html+='<p class="muted small">No hay recetas guardadas que encajen en las calorías disponibles.</p>';
+ }
+ html+='<h3 style="margin-top:16px">🥑 Alimentos concretos que pueden ayudarte</h3><p class="muted small">Cantidades orientativas calculadas para tus macros pendientes. Valores medios por 100 g; pueden variar según marca, preparación y escurrido.</p>';
+ const foodPicks=[];
+ stillMissing.forEach(d=>{
+  nutritionFoods.filter(f=>f.macro===d.key).forEach(f=>{
+   const nutrient=num(f[d.key]);if(!nutrient)return;
+   let grams=Math.min(f.max,d.remaining/nutrient*100);
+   grams=Math.min(grams,kcalLeft/(f.kcal/100));
+   grams=Math.floor(grams/5)*5;
+   if(grams<5)return;
+   const factor=grams/100,kcal=f.kcal*factor,provided=nutrient*factor;
+   const score=(provided/Math.max(d.remaining,1))*(1-(kcal/Math.max(kcalLeft,1))*.15);
+   foodPicks.push({f,grams,kcal,protein:f.protein*factor,carbs:f.carbs*factor,fat:f.fat*factor,macro:d.label,score});
+  });
+ });
+ const best=foodPicks.sort((a,b)=>b.score-a.score);
+ const selected=[];
+ const usedMacros=new Set();
+ for(const x of best){if(selected.length>=4)break;if(usedMacros.has(x.f.macro)&&selected.filter(y=>y.macro===x.f.macro).length>=2)continue;selected.push(x);usedMacros.add(x.f.macro)}
+ if(selected.length){
+  html+=selected.map(x=>'<div class="meal"><div class="meal-icon">🥗</div><div class="grow"><div class="meal-title">'+esc(x.f.name)+' · '+x.grams+' g</div><div class="meal-meta">'+fmt(x.kcal)+' kcal · P '+fmt(x.protein)+' g · HC '+fmt(x.carbs)+' g · G '+fmt(x.fat)+' g</div><div class="meal-actions"><button class="ghost" onclick="addSuggestedFood(\''+x.f.id+'\','+x.grams+')">Añadir al diario</button></div></div></div>').join('');
+ }else{html+='<p class="muted small">No se ha encontrado una cantidad práctica que encaje en las calorías restantes.</p>'}
+ out.innerHTML=html;
 }
+
 function renderHome(){let list=meals.filter(m=>m.date===today()),s=sum(list),t=num(settings.target)||2000,ex=exercises.filter(x=>x.date===today()),burn=ex.reduce((a,x)=>a+num(x.kcal),0),normalRemaining=t-s.kcal,adjustedRemaining=t+burn-s.kcal,pct=Math.max(0,Math.min(100,s.kcal/t*100));$('totalKcal').textContent=fmt(s.kcal);$('targetLabel').textContent=fmt(t);$('progressBar').style.width=pct+'%';$('remaining').textContent=(normalRemaining>=0?fmt(normalRemaining)+' kcal restantes del objetivo':'Excedido en '+fmt(-normalRemaining)+' kcal');$('percent').textContent=Math.round(s.kcal/t*100)+'%';$('exerciseExtra').textContent='+'+fmt(burn)+' kcal';$('adjustedRemaining').textContent=fmt(Math.max(0,adjustedRemaining))+' kcal';$('protein').textContent=fmt(s.protein)+' g';$('carbs').textContent=fmt(s.carbs)+' g';$('fat').textContent=fmt(s.fat)+' g';renderMacroGoals(s);renderNutritionAssistant();$('exerciseKcal').textContent=fmt(burn)+' kcal';$('netKcal').textContent='+'+fmt(burn)+' kcal';$('exerciseCount').textContent=String(ex.length);$('todayMeals').innerHTML=list.map(mealHTML).join('');$('emptyToday').classList.toggle('hidden',list.length>0);renderWeek()}
 function mealHTML(m){return `<div class="meal"><div class="meal-icon">${({Desayuno:'☕',Comida:'🍽️',Cena:'🌙',Merienda:'🍎','Media mañana':'🥪'}[m.type]||'🥗')}</div><div class="grow"><div class="meal-title">${esc(m.name)}</div><div class="meal-meta">${esc(m.type)} · ${esc(m.time||'')}</div><div class="meal-actions"><button class="ghost" onclick="editMeal('${m.id}')">Editar</button><button class="ghost" onclick="saveMealAsFavorite('${m.id}')">⭐ Favorito</button><button class="ghost" onclick="deleteMeal('${m.id}')">Eliminar</button></div></div><div class="meal-kcal">${fmt(m.kcal)} kcal</div></div>`}
 function renderWeek(){let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;days.push({key,label:d.toLocaleDateString('es-ES',{weekday:'short'}).slice(0,2),k:sum(meals.filter(m=>m.date===key)).kcal})}let max=Math.max(settings.target,...days.map(x=>x.k),1);$('weekChart').innerHTML=days.map(x=>`<div class="barwrap"><div class="barval">${x.k?fmt(x.k):''}</div><div class="bar"><i style="height:${Math.max(1,x.k/max*100)}%"></i></div><div class="barlabel">${x.label}</div></div>`).join('');let vals=days.filter(x=>x.k).map(x=>x.k);$('weekAverage').textContent=vals.length?`Media de días registrados: ${fmt(vals.reduce((a,b)=>a+b,0)/vals.length)} kcal/día`:'Aún no hay suficientes registros.'}
