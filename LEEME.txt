@@ -1,0 +1,22 @@
+NUTRIFOTO PWA — PUBLICACIÓN GRATUITA
+
+Esta carpeta contiene una PWA: index.html, manifest.webmanifest, sw.js e iconos.
+
+PUBLICACIÓN:
+1. Publica el contenido de esta carpeta en un repositorio GitHub.
+2. En GitHub, abre Settings > Pages.
+3. En Build and deployment, selecciona Deploy from a branch.
+4. Selecciona la rama main y la carpeta /(root), y guarda.
+5. GitHub Pages publicará la web con HTTPS. Espera a que aparezca la URL.
+6. Abre esa URL en Chrome Android. Menú ⋮ > Instalar aplicación (o Añadir a pantalla de inicio).
+
+DATOS:
+- Antes de migrar, exporta el diario JSON desde la versión HTML antigua.
+- La nueva dirección web tendrá un almacenamiento local distinto: importa el JSON desde Histórico.
+- La clave de Gemini NO se exporta por seguridad: vuelve a introducirla en Ajustes.
+- Los registros se guardan en el navegador de este dispositivo; exporta copias periódicamente.
+
+FUNCIONAMIENTO:
+- La interfaz se puede abrir sin conexión una vez cargada al menos una vez.
+- El análisis con Gemini requiere conexión a Internet.
+- La clave API sigue estando en el navegador; esta versión es para uso personal, no para publicar datos o claves compartidas.

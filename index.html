@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NutriFoto"><meta name="description" content="Diario de comidas y calorías con análisis de fotografías mediante IA">
+<title>NutriFoto — Diario de comidas</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1b2940;--text:#f4f7fb;--muted:#9aabc2;--line:#293950;--mint:#69dfb3;--blue:#8eb8ff;--orange:#ffbd75;--red:#ff8181}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111d30,#09111e 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{padding:22px 18px 14px;max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:21px;font-weight:850;letter-spacing:-.7px}.brand span{color:var(--mint)}.date{color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:0 14px 40px}.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 15px}
+.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:10px 14px;border-radius:999px;white-space:nowrap;font-weight:650}
+.tab.active{background:var(--mint);color:#082218;border-color:var(--mint)}
+.panel{background:rgba(19,30,48,.94);border:1px solid var(--line);border-radius:20px;padding:17px;margin-bottom:13px;box-shadow:0 12px 30px #0002}
+h1,h2,h3,p{margin-top:0}h2{font-size:17px;margin-bottom:12px}h3{font-size:14px;margin-bottom:8px}
+.muted{color:var(--muted)}.small{font-size:12px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1}
+.kcal{font-size:40px;font-weight:850;letter-spacing:-1.5px;line-height:1}.kcal small{font-size:14px;color:var(--muted);letter-spacing:0;font-weight:600}
+.progress{height:10px;background:#293950;border-radius:99px;overflow:hidden;margin:12px 0 8px}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ccda2,#9be7bf);border-radius:99px}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.macro{background:var(--panel2);padding:11px;border-radius:13px}.macro b{display:block;font-size:19px}.macro span{font-size:12px;color:var(--muted)}
+button,.button{border:0;border-radius:13px;padding:12px 15px;font:700 14px system-ui;cursor:pointer;background:var(--mint);color:#082218}
+button.secondary,.button.secondary{background:#26364e;color:var(--text);border:1px solid #3a4c65}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);padding:8px 11px}
+button.danger{background:#482a35;color:#ffd9df}.actions{display:flex;flex-wrap:wrap;gap:8px}
+input,select,textarea{width:100%;background:#0d1727;color:var(--text);border:1px solid #34465f;border-radius:12px;padding:12px;font:inherit;min-width:0}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}.field{margin-bottom:12px}
+.meal{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.meal:last-child{border:0;padding-bottom:0}
+.meal-icon{width:42px;height:42px;border-radius:13px;background:#253750;display:grid;place-items:center;font-size:21px;flex-shrink:0}
+.meal-title{font-weight:750}.meal-meta{font-size:12px;color:var(--muted);margin-top:3px}.meal-kcal{font-weight:800;white-space:nowrap}
+.meal-actions{display:flex;gap:6px;margin-top:7px}.meal-actions button{font-size:12px;padding:6px 9px}
+.hidden{display:none!important}.notice{padding:11px 12px;border-radius:12px;background:#182a3d;color:#c5d8ee;font-size:12px;border:1px solid #30445e}
+.notice.warn{background:#33291d;border-color:#59462c;color:#ffe0b6}.notice.error{background:#3a2028;border-color:#6a3945;color:#ffd0d8}
+#preview{width:100%;max-height:270px;object-fit:contain;background:#07101d;border-radius:13px;margin:10px 0}
+.result-food{padding:9px 0;border-bottom:1px solid var(--line)}.result-food:last-child{border:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chart{display:flex;align-items:end;gap:7px;height:145px;padding-top:12px}.barwrap{flex:1;text-align:center;min-width:0}.bar{height:110px;display:flex;align-items:end;background:#202e43;border-radius:8px;overflow:hidden}.bar i{display:block;width:100%;background:linear-gradient(0deg,#43bc96,#8be5bc);border-radius:8px 8px 0 0;min-height:2px}.barlabel{font-size:10px;color:var(--muted);margin-top:5px}.barval{font-size:10px;margin-bottom:3px;color:#cbd8e8}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:9px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:700}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:18px 8px}
+@media(min-width:620px){main{padding-left:20px;padding-right:20px}.panel{padding:20px}}
+</style></head>
+<body>
+<header><div><div class="brand">🥗 Nutri<span>Foto</span></div><div class="date" id="todayLabel"></div></div><button class="ghost" id="settingsTop">⚙ Ajustes</button></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="home">Hoy</button><button class="tab" data-tab="add">Añadir comida</button><button class="tab" data-tab="history">Histórico</button><button class="tab" data-tab="settings">Ajustes</button>
+</nav>
+<section id="home">
+<div class="panel">
+<div class="row between"><div><div class="muted small">CONSUMIDO HOY</div><div class="kcal"><span id="totalKcal">0</span> <small>kcal</small></div></div><div style="text-align:right"><div class="muted small">OBJETIVO</div><b style="font-size:21px" id="targetLabel">2.000</b><div class="muted small">kcal / día</div></div></div>
+<div class="progress"><i id="progressBar"></i></div><div class="row between small muted"><span id="remaining">2.000 kcal restantes</span><span id="percent">0%</span></div>
+<div class="macros"><div class="macro"><b id="protein">0 g</b><span>Proteínas</span></div><div class="macro"><b id="carbs">0 g</b><span>Hidratos</span></div><div class="macro"><b id="fat">0 g</b><span>Grasas</span></div></div>
+</div>
+<div class="panel"><div class="row between"><h2>Comidas de hoy</h2><button class="secondary" onclick="showTab('add')">＋ Añadir</button></div><div id="todayMeals"></div><div id="emptyToday" class="muted small">Todavía no has registrado ninguna comida. Haz una foto para empezar.</div></div>
+<div class="panel"><h2>Resumen de los últimos 7 días</h2><div id="weekChart" class="chart"></div><div class="small muted" id="weekAverage"></div></div>
+</section>
+<section id="add" class="hidden">
+<div class="panel">
+<h2>📸 Analizar un plato</h2>
+<p class="muted small">Haz una foto desde la cámara o selecciona una imagen. La IA identificará los alimentos y estimará las cantidades y nutrientes.</p>
+<div class="field"><label for="mealType">Tipo de comida</label><select id="mealType"><option>Desayuno</option><option>Media mañana</option><option selected>Comida</option><option>Merienda</option><option>Cena</option><option>Otro</option></select></div>
+<div class="field"><label for="mealDate">Fecha</label><input id="mealDate" type="date"></div>
+<div class="field"><label for="foodPhoto">Fotografía del plato</label><input id="foodPhoto" type="file" accept="image/*" capture="environment"></div>
+<img id="preview" class="hidden" alt="Vista previa del plato">
+<div class="field"><label for="extraNote">Detalles que ayudan a afinar la estimación (opcional)</label><textarea id="extraNote" rows="2" placeholder="Ej.: plato llano de 26 cm, arroz con pollo, aceite añadido, he repetido..."></textarea></div>
+<div class="actions"><button id="analyzeBtn" disabled>✨ Analizar con IA</button><button class="secondary" id="manualBtn">Introducir manualmente</button></div>
+<div id="analysisStatus" class="small muted" style="margin-top:10px"></div>
+</div>
+<div id="resultPanel" class="panel hidden">
+<h2>Resultado estimado</h2><div class="row between"><div class="kcal"><span id="resultKcal">0</span> <small>kcal</small></div><span class="muted small" id="confidence"></span></div>
+<div id="foodBreakdown"></div>
+<div class="macros"><div class="macro"><b id="rProtein">0 g</b><span>Proteínas</span></div><div class="macro"><b id="rCarbs">0 g</b><span>Hidratos</span></div><div class="macro"><b id="rFat">0 g</b><span>Grasas</span></div></div>
+<div class="notice warn small" style="margin-top:12px">Es una estimación visual, no una medición. Revisa los ingredientes y cantidades antes de guardar.</div>
+<div class="actions" style="margin-top:13px"><button id="saveMeal">Guardar en mi diario</button><button class="secondary" id="editResult">Editar valores</button></div>
+</div>
+<div id="manualPanel" class="panel hidden">
+<h2>Entrada manual</h2><div class="field"><label>Nombre de la comida</label><input id="manualName" placeholder="Ej.: Tostada con tomate y aceite"></div>
+<div class="grid2"><div class="field"><label>Calorías (kcal)</label><input id="mKcal" type="number" min="0" value="400"></div><div class="field"><label>Proteínas (g)</label><input id="mProtein" type="number" min="0" value="15"></div><div class="field"><label>Hidratos (g)</label><input id="mCarbs" type="number" min="0" value="50"></div><div class="field"><label>Grasas (g)</label><input id="mFat" type="number" min="0" value="15"></div></div><button id="saveManual">Guardar comida</button>
+</div>
+</section>
+<section id="history" class="hidden">
+<div class="panel"><h2>Consultar otro día</h2><div class="field"><label>Fecha</label><input type="date" id="historyDate"></div><div id="historySummary"></div><div id="historyMeals"></div></div>
+<div class="panel"><h2>Exportar o recuperar tus datos</h2><p class="muted small">Descarga una copia del diario en formato JSON. Puedes importarla en otro dispositivo.</p><div class="actions"><button id="exportBtn">Exportar diario</button><label class="button secondary" style="display:inline-flex;align-items:center">Importar copia<input id="importFile" type="file" accept="application/json" hidden></label></div></div>
+</section>
+<section id="settings" class="hidden">
+<div class="panel"><h2>⚙ Configuración</h2>
+<div class="field"><label>Objetivo diario de calorías (kcal)</label><input id="dailyTarget" type="number" min="500" max="10000" value="2000"></div>
+<div class="field"><label>Clave API gratuita de Google Gemini</label><input id="apiKey" type="password" autocomplete="off" placeholder="AIza…"></div>
+<div class="notice warn">La clave se guarda únicamente en este navegador. Utiliza una clave de Google AI Studio con el nivel gratuito y no actives la facturación. No compartas esta página ni tu clave. El nivel gratuito tiene límites y condiciones que Google puede cambiar.</div>
+<div class="actions" style="margin-top:12px"><button id="saveSettings">Guardar ajustes</button><button class="secondary" id="forgetKey">Borrar clave</button></div>
+</div>
+<div class="panel"><h2>Privacidad y datos</h2><p class="muted small">El diario se guarda en este navegador (localStorage). No se crea una cuenta ni se sincroniza automáticamente. Las imágenes se envían a Google Gemini únicamente cuando pulsas «Analizar con IA»; no se conservan como fotografías dentro del diario.</p><button class="danger" id="clearData">Borrar todos los registros</button></div>
+<div class="panel"><h2>Consejos para mejorar el cálculo</h2><ul class="muted small"><li>Fotografía desde arriba, con buena luz y el plato completo.</li><li>Indica ingredientes ocultos, salsas, aceite y bebidas.</li><li>Si puedes, añade el peso real o el tamaño del plato.</li><li>Corrige las cantidades: una foto no permite medir con precisión los gramos.</li></ul></div>
+</section>
+<footer>NutriFoto · Tus registros permanecen en este dispositivo. Las estimaciones pueden contener errores y no sustituyen el consejo de un profesional.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const DB='nutrifoto_meals_v1', CFG='nutrifoto_settings_v1';
+let meals=load(DB,[]), settings=load(CFG,{target:2000,apiKey:''}), selectedImage='', currentResult=null, editingId=null;
+function load(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+function persist(){localStorage.setItem(DB,JSON.stringify(meals))}
+function saveCfg(){localStorage.setItem(CFG,JSON.stringify(settings))}
+function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function fmt(n){return Math.round(Number(n)||0).toLocaleString('es-ES')}
+function num(v){return Math.max(0,Number(v)||0)}
+function showTab(tab){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='home')renderHome();if(tab==='history')renderHistory()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$('settingsTop').onclick=()=>showTab('settings');
+$('todayLabel').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+$('mealDate').value=today();$('historyDate').value=today();$('dailyTarget').value=settings.target;$('apiKey').value=settings.apiKey||'';
+function sum(list){return list.reduce((a,m)=>({kcal:a.kcal+num(m.kcal),protein:a.protein+num(m.protein),carbs:a.carbs+num(m.carbs),fat:a.fat+num(m.fat)}),{kcal:0,protein:0,carbs:0,fat:0})}
+function renderHome(){let list=meals.filter(m=>m.date===today()),s=sum(list),t=num(settings.target)||2000,pct=Math.min(100,s.kcal/t*100);$('totalKcal').textContent=fmt(s.kcal);$('targetLabel').textContent=fmt(t);$('progressBar').style.width=pct+'%';$('remaining').textContent=(t-s.kcal>=0?fmt(t-s.kcal)+' kcal restantes':fmt(s.kcal-t)+' kcal por encima');$('percent').textContent=Math.round(s.kcal/t*100)+'%';$('protein').textContent=fmt(s.protein)+' g';$('carbs').textContent=fmt(s.carbs)+' g';$('fat').textContent=fmt(s.fat)+' g';$('todayMeals').innerHTML=list.map(mealHTML).join('');$('emptyToday').classList.toggle('hidden',list.length>0);renderWeek()}
+function mealHTML(m){return `<div class="meal"><div class="meal-icon">${({Desayuno:'☕',Comida:'🍽️',Cena:'🌙',Merienda:'🍎','Media mañana':'🥪'}[m.type]||'🥗')}</div><div class="grow"><div class="meal-title">${esc(m.name)}</div><div class="meal-meta">${esc(m.type)} · ${esc(m.time||'')}</div><div class="meal-actions"><button class="ghost" onclick="editMeal('${m.id}')">Editar</button><button class="ghost" onclick="deleteMeal('${m.id}')">Eliminar</button></div></div><div class="meal-kcal">${fmt(m.kcal)} kcal</div></div>`}
+function renderWeek(){let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;days.push({key,label:d.toLocaleDateString('es-ES',{weekday:'short'}).slice(0,2),k:sum(meals.filter(m=>m.date===key)).kcal})}let max=Math.max(settings.target,...days.map(x=>x.k),1);$('weekChart').innerHTML=days.map(x=>`<div class="barwrap"><div class="barval">${x.k?fmt(x.k):''}</div><div class="bar"><i style="height:${Math.max(1,x.k/max*100)}%"></i></div><div class="barlabel">${x.label}</div></div>`).join('');let vals=days.filter(x=>x.k).map(x=>x.k);$('weekAverage').textContent=vals.length?`Media de días registrados: ${fmt(vals.reduce((a,b)=>a+b,0)/vals.length)} kcal/día`:'Aún no hay suficientes registros.'}
+function renderHistory(){let d=$('historyDate').value||today(),list=meals.filter(m=>m.date===d),s=sum(list);$('historySummary').innerHTML=`<div class="row between"><b>${fmt(s.kcal)} kcal</b><span class="muted small">${list.length} comidas · P ${fmt(s.protein)}g · HC ${fmt(s.carbs)}g · G ${fmt(s.fat)}g</span></div>`;$('historyMeals').innerHTML=list.length?list.map(mealHTML).join(''):'<p class="muted small">No hay comidas registradas para esta fecha.</p>'}
+$('historyDate').onchange=renderHistory;
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('foodPhoto').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))return alert('Selecciona una imagen válida.');selectedImage=await compressImage(f);$('preview').src=selectedImage;$('preview').classList.remove('hidden');$('analyzeBtn').disabled=false;$('analysisStatus').textContent='Imagen preparada. La fotografía solo se enviará al pulsar Analizar.';$('resultPanel').classList.add('hidden')};
+function compressImage(file){return new Promise((resolve,reject)=>{let r=new FileReader();r.onerror=reject;r.onload=()=>{let im=new Image();im.onload=()=>{let scale=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.82))};im.onerror=reject;im.src=r.result};r.readAsDataURL(file)})}
+$('analyzeBtn').onclick=analyze;
+async function analyze(){let key=settings.apiKey;if(!key){showTab('settings');$('analysisStatus').textContent='Añade primero tu clave API gratuita de Google Gemini en Ajustes.';return}if(!selectedImage)return;let btn=$('analyzeBtn');btn.disabled=true;btn.textContent='Analizando…';$('analysisStatus').textContent='La IA está identificando los alimentos y estimando las raciones…';try{
+const prompt=`Analiza esta fotografía de una comida. Estima los alimentos visibles y sus cantidades comestibles en gramos. Ten en cuenta que una foto no permite medir con exactitud: usa estimaciones prudentes y explica incertidumbres. Nota del usuario: ${$('extraNote').value||'Sin detalles adicionales'}. Devuelve SOLO JSON válido, sin markdown, con esta estructura: {"name":"nombre breve del plato","confidence":"baja|media|alta","foods":[{"name":"alimento","grams":150,"kcal":200,"protein":10,"carbs":20,"fat":5}],"total":{"kcal":200,"protein":10,"carbs":20,"fat":5},"notes":"incertidumbres y supuestos"}. Los nutrientes son para la cantidad estimada fotografiada. No inventes precisión; si el aceite/salsa no se ve, indica incertidumbre.`;
+const imageParts=selectedImage.split(',');
+const mime=(imageParts[0].match(/data:(.*?);base64/)||[])[1]||'image/jpeg';
+const resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inlineData:{mimeType:mime,data:imageParts[1]}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})});
+if(!resp.ok){let msg=await resp.text();throw new Error(`Error Gemini ${resp.status}: ${msg.slice(0,400)}`)}
+const data=await resp.json();let txt=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('\n')||'';let clean=txt.replace(/```json|```/g,'').trim();let a=clean.indexOf('{'),b=clean.lastIndexOf('}');if(a<0||b<a)throw new Error('La IA no devolvió un resultado JSON válido.');currentResult=JSON.parse(clean.slice(a,b+1));showResult(currentResult);$('analysisStatus').textContent='Análisis completado. Revisa las cantidades antes de guardar.'; 
+}catch(e){$('analysisStatus').textContent='No se pudo analizar: '+e.message+' Comprueba tu clave de Google AI Studio, conexión y límites del nivel gratuito.';console.error(e)}finally{btn.disabled=false;btn.textContent='✨ Analizar con IA'}}
+function showResult(r){$('resultPanel').classList.remove('hidden');$('resultKcal').textContent=fmt(r.total?.kcal);$('confidence').textContent='Confianza: '+(r.confidence||'no indicada');$('rProtein').textContent=fmt(r.total?.protein)+' g';$('rCarbs').textContent=fmt(r.total?.carbs)+' g';$('rFat').textContent=fmt(r.total?.fat)+' g';$('foodBreakdown').innerHTML=(r.foods||[]).map((f,i)=>`<div class="result-food"><div class="row between"><b>${esc(f.name)}</b><span>${fmt(f.kcal)} kcal</span></div><div class="small muted">${fmt(f.grams)} g · P ${fmt(f.protein)}g · HC ${fmt(f.carbs)}g · G ${fmt(f.fat)}g</div></div>`).join('')+`<p class="small muted">${esc(r.notes||'')}</p>`}
+function createMeal(name,kcal,protein,carbs,fat,type,date){return {id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,kcal:num(kcal),protein:num(protein),carbs:num(carbs),fat:num(fat),type,date,time:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}}
+$('saveMeal').onclick=()=>{if(!currentResult)return;let t=currentResult.total||{};let m=createMeal(currentResult.name||'Comida analizada',t.kcal,t.protein,t.carbs,t.fat,$('mealType').value,$('mealDate').value||today());meals.push(m);persist();currentResult=null;$('resultPanel').classList.add('hidden');$('analysisStatus').textContent='Comida guardada en tu diario.';showTab('home')};
+$('manualBtn').onclick=()=>{$('manualPanel').classList.toggle('hidden');$('manualName').focus()};
+$('saveManual').onclick=()=>{let n=$('manualName').value.trim();if(!n)return alert('Escribe el nombre de la comida.');let m=createMeal(n,$('mKcal').value,$('mProtein').value,$('mCarbs').value,$('mFat').value,$('mealType').value,$('mealDate').value||today());meals.push(m);persist();$('manualPanel').classList.add('hidden');$('manualName').value='';showTab('home')};
+$('editResult').onclick=()=>{if(!currentResult)return;let t=currentResult.total||{};let kcal=prompt('Calorías totales estimadas',t.kcal);if(kcal===null)return;let p=prompt('Proteínas (g)',t.protein);if(p===null)return;let c=prompt('Hidratos (g)',t.carbs);if(c===null)return;let f=prompt('Grasas (g)',t.fat);if(f===null)return;currentResult.total={kcal:num(kcal),protein:num(p),carbs:num(c),fat:num(f)};showResult(currentResult)};
+window.deleteMeal=id=>{if(confirm('¿Eliminar esta comida?')){meals=meals.filter(m=>m.id!==id);persist();renderHome();renderHistory()}};
+window.editMeal=id=>{let m=meals.find(x=>x.id===id);if(!m)return;let k=prompt('Calorías (kcal)',m.kcal);if(k===null)return;let p=prompt('Proteínas (g)',m.protein);if(p===null)return;let c=prompt('Hidratos (g)',m.carbs);if(c===null)return;let f=prompt('Grasas (g)',m.fat);if(f===null)return;m.kcal=num(k);m.protein=num(p);m.carbs=num(c);m.fat=num(f);persist();renderHome();renderHistory()};
+$('saveSettings').onclick=()=>{settings.target=Math.max(500,num($('dailyTarget').value)||2000);settings.apiKey=$('apiKey').value.trim();saveCfg();renderHome();alert('Ajustes guardados en este dispositivo.')};
+$('forgetKey').onclick=()=>{settings.apiKey='';$('apiKey').value='';saveCfg();alert('Clave borrada del almacenamiento local.')};
+$('clearData').onclick=()=>{if(confirm('Se borrarán permanentemente todos los registros de comidas de este navegador. ¿Continuar?')){meals=[];persist();renderHome();renderHistory();alert('Registros borrados.')}};
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),settings:{target:settings.target},meals},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nutrifoto-copia-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.meals))throw Error('Formato no válido');if(!confirm(`Se importarán ${data.meals.length} registros. Se combinarán con los actuales. ¿Continuar?`))return;let ids=new Set(meals.map(m=>m.id));data.meals.forEach(m=>{if(!ids.has(m.id))meals.push(m)});persist();renderHistory();alert('Importación completada.')}catch(err){alert('No se pudo importar: '+err.message)}e.target.value=''};
+renderHome();
+// PWA: registra la caché local para abrir la interfaz sin conexión.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('No se pudo registrar el modo offline', err)));
+}
+</script></body></html>
