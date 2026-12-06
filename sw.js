@@ -1,4 +1,4 @@
-const CACHE = 'nutrifoto-pwa-v24';
+const CACHE = 'nutrifoto-pwa-v25';
 const SHELL = ['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 
 function openShareDB(){
@@ -42,6 +42,14 @@ self.addEventListener('fetch', event => {
     return;
   }
   if(req.method!=='GET')return;
+  const isPage=req.mode==='navigate'||url.pathname.endsWith('/index.html')||url.pathname.endsWith('/nutrifoto/');
+  if(isPage){
+    event.respondWith(fetch(req,{cache:'no-store'}).then(resp=>{
+      if(resp&&resp.ok){const copy=resp.clone();caches.open(CACHE).then(c=>c.put(req,copy));}
+      return resp;
+    }).catch(()=>caches.match(req).then(cached=>cached||caches.match('./index.html'))));
+    return;
+  }
   event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(resp=>{
     if(resp&&resp.ok){const copy=resp.clone();caches.open(CACHE).then(c=>c.put(req,copy));}
     return resp;
