@@ -84,7 +84,7 @@ footer{padding-top:22px}
 </nav>
 <section id="home">
 <div class="panel" style="background:linear-gradient(145deg,#172b40,#101b2c);border-color:#35516b">
-<div class="row between"><div><div class="muted small">TU DÍA · <span id="todayLabel"></span></div><div class="kcal"><span id="totalKcal">0</span> <small>kcal</small></div><div class="small muted">consumidas · objetivo diario: <b id="dailyTargetVisible">2.000 kcal</b></div></div><div style="text-align:right"><div class="muted small">CALORÍAS RESTANTES</div><b style="font-size:23px" id="adjustedRemaining">2.000</b><div class="muted small">incluyendo ejercicio</div></div></div>
+<div class="row between"><div><div class="muted small">TU DÍA · <span id="todayLabel"></span></div><div class="kcal"><span id="totalKcal">0</span> <small>kcal</small></div><div class="small muted">consumidas · objetivo diario: <b id="dailyTargetVisible">2.000 kcal</b></div></div><div style="text-align:right"><div class="muted small">CALORÍAS RESTANTES</div><b style="font-size:23px" id="adjustedRemaining">2.000</b><div class="muted small">del objetivo diario</div></div></div>
 <div class="progress"><i id="progressBar"></i></div><div class="row between small muted"><span id="remaining">Restantes</span><span id="percent">0%</span></div>
 <div class="grid2" style="margin-top:12px"><div class="macro"><b id="protein">0 g</b><span>Proteínas</span></div><div class="macro"><b id="exerciseExtra">+0 kcal</b><span>Gastadas</span></div></div>
 <div class="small muted">Hidratos: <b id="carbs">0 g</b> · Grasas: <b id="fat">0 g</b></div></div>
@@ -335,11 +335,11 @@ function renderHome(){
  $('totalKcal').textContent=fmt(totals.kcal);
  $('targetLabel').textContent=fmt(target);
  if($('dailyTargetVisible'))$('dailyTargetVisible').textContent=fmt(target)+' kcal';
- $('progressBar').style.width=Math.max(0,Math.min(100,totals.kcal/target*100))+'%';
+ $('progressBar').style.width=Math.max(0,Math.min(100,(target-totals.kcal)/target*100))+'%';
  $('remaining').textContent=(target-totals.kcal>=0?fmt(target-totals.kcal)+' kcal del objetivo base':'Excedido en '+fmt(totals.kcal-target)+' kcal');
- $('percent').textContent=Math.round(totals.kcal/target*100)+'%';
+ $('percent').textContent=Math.round(Math.max(0,target-totals.kcal)/target*100)+'% restante';
  $('exerciseExtra').textContent='+'+fmt(burn)+' kcal';
- $('adjustedRemaining').textContent=fmt(Math.max(0,target+burn-totals.kcal));
+ $('adjustedRemaining').textContent=fmt(Math.max(0,target-totals.kcal));
  $('protein').textContent=fmt(totals.protein)+' g';
  $('carbs').textContent=fmt(totals.carbs)+' g';
  $('fat').textContent=fmt(totals.fat)+' g';
