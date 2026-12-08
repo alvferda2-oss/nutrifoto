@@ -287,7 +287,7 @@ window.airfryerRecipeDB=[];
 window.loadAirfryerRecipes=async()=>{
  const out=$('airfryerResults');out.innerHTML='<p class="muted">Cargando recetario interno…</p>';
  try{
-  if(!window.airfryerRecipeDB.length){const r=await fetch('./airfryer-recipes.json?v=53',{cache:'no-store'});if(!r.ok)throw Error('No se pudo cargar la base de recetas');window.airfryerRecipeDB=await r.json();}
+  if(!window.airfryerRecipeDB.length){const r=await fetch('./airfryer-recipes.json?v=54',{cache:'no-store'});if(!r.ok)throw Error('No se pudo cargar la base de recetas');window.airfryerRecipeDB=await r.json();}
   out.innerHTML='<p class="muted">'+window.airfryerRecipeDB.length+' recetas disponibles. Escribe para filtrar por nombre o ingrediente.</p>'+window.airfryerRecipeDB.slice(0,20).map(f=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span>'+esc(f.name)+'</span><button class="ghost" onclick="showAirfryerRecipe(\''+f.id+'\')">Ver receta</button></div>').join('')+'<p class="muted">Mostrando las primeras 20. Usa el buscador para localizar el resto.</p>';
  }catch(e){out.innerHTML='<p class="notice warn">'+esc(e.message)+'</p>'}
 };
