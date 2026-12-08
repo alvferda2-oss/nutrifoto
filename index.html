@@ -292,11 +292,12 @@ window.loadAirfryerRecipes=async()=>{
  }catch(e){out.innerHTML='<p class="notice warn">'+esc(e.message)+'</p>'}
 };
 window.searchAirfryerRecipes=async()=>{
- if(!window.airfryerRecipeDB.length){await window.loadAirfryerRecipes();if(!window.airfryerRecipeDB.length)return;}
- const q=($('airfryerSearch')?.value||'').trim().toLocaleLowerCase('es');
- const found=window.airfryerRecipeDB.filter(f=>(f.name+' '+(f.ingredients||[]).join(' ')+' '+(f.category||'')).toLocaleLowerCase('es').includes(q)).slice(0,40);
  const out=$('airfryerResults');
- out.innerHTML='<p class="muted">'+found.length+' resultados'+(q?' para «'+esc(q)+'»':'')+'.</p>'+(found.length?found.map(f=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span><b>'+esc(f.name)+'</b><br><span class="muted">'+esc(f.prepTime||'')+' preparación · '+esc(f.cookTime||'')+' cocción</span></span><button class="ghost" onclick="showAirfryerRecipe(\''+f.id+'\')">Ver receta</button></div>').join(''):'<p>No hay coincidencias. Prueba otro ingrediente o nombre.</p>');
+ const q=($('airfryerSearch')?.value||'').trim().toLocaleLowerCase('es');
+ if(!q){out.innerHTML='';return;}
+ if(!window.airfryerRecipeDB.length){await window.loadAirfryerRecipes();if(!window.airfryerRecipeDB.length)return;}
+ const found=window.airfryerRecipeDB.filter(f=>(f.name+' '+(f.ingredients||[]).join(' ')+' '+(f.category||'')).toLocaleLowerCase('es').includes(q)).slice(0,40);
+ out.innerHTML='<p class="muted">'+found.length+' resultados para «'+esc(q)+'».</p>'+(found.length?found.map(f=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span><b>'+esc(f.name)+'</b><br><span class="muted">'+esc(f.prepTime||'')+' preparación · '+esc(f.cookTime||'')+' cocción</span></span><button class="ghost" onclick="showAirfryerRecipe(&quot;'+f.id+'&quot;)">Ver receta</button></div>').join(''):'<p>No hay coincidencias. Prueba otro ingrediente o nombre.</p>');
 };
 window.showAirfryerRecipe=(id)=>{
  const f=window.airfryerRecipeDB.find(x=>x.id===id);if(!f)return;
