@@ -242,7 +242,7 @@ const familyDinnerRecipes=[
  {id:'dsca-orange-chocolate',name:'Naranja con chocolate negro y hierbabuena',kcal:null,category:'Postre',sourcePage:98}
 ];
 function suggestDailyRecipe(){
- const out=$('dailyRecipeSuggestion'),day=meals.filter(m=>m.date===today()),consumed=sum(day),burn=exercises.filter(x=>x.date===today()).reduce((a,x)=>a+num(x.kcal),0),target=num(settings.target)||2000,kcalLeft=Math.max(0,target+burn-consumed.kcal);
+ const out=$('dailyRecipeSuggestion'),day=meals.filter(m=>m.date===today()),consumed=sum(day),target=num(settings.target)||2000,kcalLeft=Math.max(0,target-consumed.kcal);
  if(kcalLeft<=0){out.innerHTML='<div class="notice warn small">Ya has alcanzado tu límite calórico disponible para hoy.</div>';return}
  if(day.some(m=>mealSlotKey(m)==='mealDinner')){out.innerHTML='<div class="notice small">Ya tienes una cena registrada hoy.</div>';return}
  const candidates=familyDinnerRecipes.filter(f=>f.category==='Plato completo'&&Number.isFinite(f.kcal)).map(f=>{
@@ -258,7 +258,7 @@ function suggestDailyRecipe(){
 window.addFamilyDinnerRecipe=(id,portions=1)=>{
  const f=familyDinnerRecipes.find(x=>x.id===id);if(!f||!Number.isFinite(f.kcal))return;
  const qty=Math.max(.25,Number(portions)||1),kcal=Math.round(f.kcal*qty*100)/100;
- const day=meals.filter(m=>m.date===today()),consumed=sum(day),burn=exercises.filter(x=>x.date===today()).reduce((a,x)=>a+num(x.kcal),0),left=(num(settings.target)||2000)+burn-consumed.kcal;
+ const day=meals.filter(m=>m.date===today()),consumed=sum(day),left=(num(settings.target)||2000)-consumed.kcal;
  if(day.some(m=>mealSlotKey(m)==='mealDinner')){alert('Ya hay una cena registrada hoy.');return}
  if(kcal>left+0.01){alert('La cantidad supera las calorías disponibles. Vuelve a calcular la sugerencia.');suggestDailyRecipe();return}
  meals.push(createMeal(f.name+' ('+fmt(qty)+' raciones)',kcal,0,0,0,'Cena',today()));persist();renderHome();$('dailyRecipeSuggestion').innerHTML='<div class="notice small">Cena añadida: '+esc(f.name)+' · '+fmt(qty)+' raciones · '+fmt(kcal)+' kcal.</div>';
