@@ -91,7 +91,7 @@ footer{padding-top:22px}
 <div class="macros" style="margin-top:10px"><div class="macro"><b id="exerciseKcal">0 kcal</b><span>Calorías gastadas</span></div><div class="macro"><b id="netKcal">0 kcal</b><span>Calorías extra disponibles</span></div><div class="macro"><b id="exerciseCount">0</b><span>Sesiones hoy</span></div></div>
 </div>
 <div class="panel"><div class="row between"><h2>Comidas de hoy</h2><button class="secondary" onclick="showTab('add')">＋ Añadir</button></div><div id="todayMeals"></div><div id="emptyToday" class="muted small">Todavía no has registrado ninguna comida. Haz una foto para empezar.</div></div>
-<div class="panel"><h2>Resumen de los últimos 7 días</h2><div id="weekChart" class="chart"></div><div class="small muted" id="weekAverage"></div></div><div class="panel" id="nutritionAssistant"><div class="row between"><h2>🤖 Asistente nutricional</h2><span class="small muted">Sugerencias de tus Favoritos</span></div><p class="muted small">Analiza lo que llevas comido y busca recetas que ayuden a completar tus objetivos de macros sin sobrepasar las calorías disponibles.</p><div id="nutritionAdvice" class="notice">Calculando recomendaciones…</div><div id="nutritionSuggestions"></div><button class="secondary" id="refreshNutrition" style="margin-top:10px">Actualizar recomendaciones</button></div>
+<div class="panel"><h2>Resumen de los últimos 7 días</h2><div id="weekChart" class="chart"></div><div class="small muted" id="weekAverage"></div></div><div class="panel" id="nutritionAssistant"><div class="row between"><h2>🤖 Asistente nutricional</h2><span class="small muted">Sugerencias de tus Favoritos</span></div><p class="muted small">Analiza lo que llevas comido y busca recetas que ayuden a completar tus objetivos de macros sin sobrepasar las calorías disponibles.</p><div id="nutritionAdvice" class="notice">Calculando recomendaciones…</div><div id="nutritionSuggestions"></div><div class="panel" style="margin:14px 0 0;padding:14px;background:#0d1b2b;border-color:#30465f"><h3>🍽️ Menú recomendado para hoy</h3><p class="muted small">Calcula una receta de tus Favoritos según las calorías que te quedan, el ejercicio registrado y dando prioridad a las proteínas.</p><button id="suggestDailyRecipe" style="width:100%">✨ Sugerir mi receta de hoy</button><div id="dailyRecipeSuggestion" style="margin-top:10px"></div></div><button class="secondary" id="refreshNutrition" style="margin-top:10px">Actualizar recomendaciones</button></div>
 </section>
 <section id="add" class="hidden">
 <div class="panel">
@@ -165,6 +165,7 @@ function showTab(tab){document.querySelectorAll('section').forEach(s=>s.classLis
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 $('settingsTop').onclick=()=>showTab('settings');
 $('refreshNutrition').onclick=renderNutritionAssistant;
+$('suggestDailyRecipe').onclick=suggestDailyRecipe;
 $('todayLabel').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
 $('mealDate').value=today();$('historyDate').value=today();$('exerciseDate').value=today();$('dailyTarget').value=settings.target;$('apiKey').value=settings.apiKey||'';$('goalProtein').value=settings.goalProtein||'';$('goalCarbs').value=settings.goalCarbs||'';$('goalFat').value=settings.goalFat||'';$('autoMacro').value=settings.autoMacro||'none';
 function sum(list){return list.reduce((a,m)=>({kcal:a.kcal+num(m.kcal),protein:a.protein+num(m.protein),carbs:a.carbs+num(m.carbs),fat:a.fat+num(m.fat)}),{kcal:0,protein:0,carbs:0,fat:0})}
@@ -188,6 +189,20 @@ window.addSuggestedFood=(id,grams)=>{
  meals.push(createMeal(f.name+' ('+g+' g)',f.kcal*factor,f.protein*factor,f.carbs*factor,f.fat*factor,'Otro',today()));
  persist();renderHome();alert('Añadido al diario: '+f.name+' ('+g+' g).');
 };
+function suggestDailyRecipe(){
+ const out=$('dailyRecipeSuggestion'),day=meals.filter(m=>m.date===today()),consumed=sum(day),burn=exercises.filter(x=>x.date===today()).reduce((a,x)=>a+num(x.kcal),0),target=num(settings.target)||2000,kcalLeft=Math.max(0,target+burn-consumed.kcal),proteinGoal=num(settings.goalProtein),proteinLeft=Math.max(0,proteinGoal-consumed.protein);
+ if(kcalLeft<=0){out.innerHTML='<div class="notice warn small">Ya has alcanzado o superado tu límite calórico disponible contando el ejercicio registrado. No hace falta forzar otra comida.</div>';return}
+ const used=f=>day.some(m=>m.name===f.name||String(m.name||'').startsWith(f.name+' ('));
+ const candidates=favorites.map(f=>{const kcal=num(f.kcal),protein=num(f.protein);if(kcal<=0||kcal>kcalLeft||used(f))return null;return {f,kcal,protein,density:protein/kcal,coverage:proteinLeft>0?Math.min(protein,proteinLeft)/proteinLeft:protein/Math.max(proteinGoal,50)}}).filter(Boolean);
+ if(!candidates.length){out.innerHTML=favorites.length?'<div class="notice small">No queda ninguna receta de Favoritos que encaje en las calorías disponibles sin repetir una que ya hayas registrado hoy. Puedes revisar tus Favoritos o volver a calcular después de actualizar el diario.</div>':'<div class="notice small">Aún no tienes recetas guardadas en Favoritos. Guarda alguna receta y podremos elegir la que mejor encaje.</div>';return}
+ const maxDensity=Math.max(...candidates.map(x=>x.density),.001);
+ candidates.forEach(x=>{x.score=.7*x.coverage+.2*(x.density/maxDensity)+.1*(x.kcal/kcalLeft)});
+ candidates.sort((a,b)=>b.score-a.score);
+ const best=candidates[0],afterKcal=kcalLeft-best.kcal,afterProtein=Math.max(0,proteinLeft-best.protein);
+ out.innerHTML='<div class="meal" style="border:0"><div class="meal-icon">🥇</div><div class="grow"><div class="meal-title">'+esc(best.f.name)+'</div><div class="meal-meta">Por ración: '+fmt(best.kcal)+' kcal · '+fmt(best.protein)+' g de proteínas · HC '+fmt(best.f.carbs)+' g · G '+fmt(best.f.fat)+' g</div><div class="meal-meta" style="margin-top:6px">Después de esta receta te quedarían '+fmt(afterKcal)+' kcal disponibles'+(proteinGoal?' y '+fmt(afterProtein)+' g para alcanzar tu objetivo de proteínas':'')+'.</div><div class="meal-actions"><button onclick="addDailySuggestedRecipe(\''+esc(best.f.id)+'\')">Añadir esta receta al diario</button></div></div></div><p class="small muted">Selección basada en tus recetas guardadas, priorizando cubrir las proteínas pendientes y aprovechando las calorías disponibles. Valores por ración.</p>';
+}
+window.addDailySuggestedRecipe=id=>{const f=favorites.find(x=>x.id===id);if(!f)return;const consumed=sum(meals.filter(m=>m.date===today())),burn=exercises.filter(x=>x.date===today()).reduce((a,x)=>a+num(x.kcal),0),left=(num(settings.target)||2000)+burn-consumed.kcal;if(num(f.kcal)>left){alert('Tus registros han cambiado y esta receta ya no cabe en las calorías disponibles. Vuelve a pulsar «Sugerir mi receta de hoy».');suggestDailyRecipe();return}if(meals.some(m=>m.date===today()&&(m.name===f.name||String(m.name||'').startsWith(f.name+' (')))){alert('Esta receta ya está registrada hoy.');suggestDailyRecipe();return}meals.push(createMeal(f.name,num(f.kcal),num(f.protein),num(f.carbs),num(f.fat),'Comida',today()));persist();renderHome();$('dailyRecipeSuggestion').innerHTML='<div class="notice small">Receta añadida al diario. Cuando cambien tus comidas o actividad, puedes volver a generar la sugerencia.</div>';};
+
 function renderNutritionAssistant(){
  const box=$('nutritionAdvice'),out=$('nutritionSuggestions');
  const day=meals.filter(m=>m.date===today()),consumed=sum(day),exercise=exercises.filter(x=>x.date===today()).reduce((a,x)=>a+num(x.kcal),0);
