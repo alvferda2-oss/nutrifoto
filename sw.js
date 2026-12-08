@@ -1,4 +1,4 @@
-const CACHE = 'nutrifoto-pwa-v49';
+const CACHE = 'nutrifoto-pwa-v50';
 const SHELL = ['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 
 function openShareDB(){
