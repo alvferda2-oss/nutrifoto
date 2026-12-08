@@ -432,10 +432,11 @@ async function analyzeDescription(){
  $('analysisStatus').textContent='Gemini está estimando ingredientes, cantidades y nutrientes…';
  try{
   const prompt='Eres un asistente de estimación nutricional. Estima la comida descrita. Desglosa alimentos y componentes, estima gramos comestibles y kcal, proteínas, hidratos y grasas de cada uno. Ten en cuenta método de cocción, aceite, salsas, guarniciones y bebidas solo cuando se indiquen o sean razonables; no inventes cantidades exactas ni ingredientes no mencionados. Si faltan cantidades, estima una ración habitual e indica el supuesto y confianza. La suma de foods debe coincidir con total. Descripción: '+description+'. Devuelve SOLO JSON válido con esta estructura: {"name":"nombre breve","confidence":"baja|media|alta","foods":[{"name":"alimento y preparación","grams":150,"kcal":200,"protein":10,"carbs":20,"fat":5}],"total":{"kcal":200,"protein":10,"carbs":20,"fat":5},"notes":"supuestos y datos inciertos"}. Usa números, no cadenas, y evita falsa precisión.';
-  const models=['gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
+  const models=['gemini-3.8-flash','gemini-3.5-flash-lite'];
   let lastError='';
   let parsed=null;
   for(const model of models){
+   $('analysisStatus').textContent='Conectando con '+model+'…';
    let modelWorked=false;
    for(let attempt=0;attempt<3;attempt++){
     try{
