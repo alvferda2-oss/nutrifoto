@@ -91,7 +91,7 @@ footer{padding-top:22px}
 <div class="panel"><div class="row between"><h2>☕ Desayuno</h2><button class="secondary" onclick="openMealEntry('Desayuno')">＋ Añadir</button></div><div id="mealBreakfast"></div><div class="notice small" id="mealBreakfastSummary" style="margin-top:10px"></div></div>
 <div class="panel"><div class="row between"><h2>🍽️ Comida</h2><button class="secondary" onclick="openMealEntry('Comida')">＋ Añadir</button></div><div id="mealLunch"></div><div class="notice small" id="mealLunchSummary" style="margin-top:10px"></div></div>
 <div class="panel"><div class="row between"><h2>🌙 Cena</h2><button class="secondary" onclick="openMealEntry('Cena')">＋ Añadir</button></div><div id="mealDinner"></div><div class="notice small" id="mealDinnerSummary" style="margin-top:10px"></div>
-<div class="notice" style="margin-top:12px"><b>✨ Cenas del recetario saludable</b><p class="small muted">Ideas de Familia y Salud seleccionadas según las calorías y los macros que te quedan hoy. No se añadirán al diario hasta que tú lo decidas.</p><button id="suggestDailyRecipe" style="width:100%">Buscar una cena que encaje hoy</button><div id="dailyRecipeSuggestion" style="margin-top:10px"></div></div></div>
+<div class="notice" style="margin-top:12px"><b>✨ Cenas del recetario saludable</b><p class="small muted">Ideas de Familia y Salud seleccionadas según las calorías y los macros que te quedan hoy. No se añadirán al diario hasta que tú lo decidas.</p><button id="suggestDailyRecipe" style="width:100%">Buscar una cena que encaje hoy</button><div id="dailyRecipeSuggestion" style="margin-top:10px"></div><button id="refreshDinnerSuggestions" class="secondary" style="width:100%;margin-top:10px" onclick="refreshDinnerSuggestions()">🔄 Cambiar recomendaciones</button></div></div>
 <div class="panel"><div class="row between"><h2>🍎 Snacks y tentempiés</h2><button class="secondary" onclick="openMealEntry('Merienda')">＋ Añadir</button></div><div id="mealSnacks"></div><div class="notice small" id="mealSnacksSummary" style="margin-top:10px"></div></div>
 <div class="panel"><h2>Objetivos de macronutrientes</h2><div id="macroProgress"></div><div id="macroAdvice" class="notice small"></div></div>
 <div class="panel"><h2>Resumen de los últimos 7 días</h2><div id="weekChart" class="chart"></div><div class="small muted" id="weekAverage"></div></div>
@@ -176,6 +176,7 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show
 $('settingsTop').onclick=()=>showTab('settings');
 $('refreshNutrition').onclick=renderNutritionAssistant;
 $('suggestDailyRecipe').onclick=suggestDailyRecipe;
+$('refreshDinnerSuggestions').onclick=refreshDinnerSuggestions;
 $('todayLabel').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
 $('mealDate').value=today();$('historyDate').value=today();$('exerciseDate').value=today();$('dailyTarget').value=settings.target;$('apiKey').value=settings.apiKey||'';$('goalProtein').value=settings.goalProtein||'';$('goalCarbs').value=settings.goalCarbs||'';$('goalFat').value=settings.goalFat||'';$('autoMacro').value=settings.autoMacro||'none';
 function sum(list){return list.reduce((a,m)=>({kcal:a.kcal+num(m.kcal),protein:a.protein+num(m.protein),carbs:a.carbs+num(m.carbs),fat:a.fat+num(m.fat)}),{kcal:0,protein:0,carbs:0,fat:0})}
@@ -251,11 +252,58 @@ function suggestDailyRecipe(){
  const shown=candidates.slice(0,5);
  out.innerHTML='<div class="notice small" style="margin-bottom:10px"><b>Te quedan '+fmt(kcalLeft)+' kcal para cenar.</b> Las sugerencias se ajustan a tu objetivo diario, sin sumar el ejercicio.</div><div style="margin:0 0 14px"><button class="ghost" onclick="suggestDailyRecipe()">🔄 Buscar otras sugerencias</button></div>'+shown.map((f,i)=>'<div class="meal" style="border:0;border-bottom:1px solid var(--line)"><div class="meal-icon">'+(i===0?'🥇':'🍽️')+'</div><div class="grow"><div class="meal-title">'+esc(f.name)+'</div><div class="meal-meta"><b>'+fmt(f.kcal)+' kcal</b> · '+fmt(f.portions)+' raciones de referencia ('+fmt(f.kcal/f.portions)+' kcal/ración)</div><div class="meal-actions"><button class="ghost" onclick="showDinnerRecipe(\''+f.id+'\','+f.portions+')">Ver receta e ingredientes</button><button onclick="addFamilyDinnerRecipe(\''+f.id+'\','+f.portions+')">Añadir al diario</button></div><div id="dinnerDetails_'+f.id+'" class="small" style="margin-top:8px"></div></div></div>').join('')+'<details style="margin-top:12px"><summary>Ver catálogo completo ('+familyDinnerRecipes.length+' recetas)</summary><div class="small" style="margin-top:8px">'+familyDinnerRecipes.map(f=>'<div style="padding:5px 0;border-bottom:1px solid var(--line)">'+esc(f.name)+' <span class="muted">· '+(Number.isFinite(f.kcal)?fmt(f.kcal)+' kcal/ración':'kcal no disponible')+' · '+esc(f.category)+'</span></div>').join('')+'</div></details><p class="small muted">Recetas y calorías del recetario oficial. Al pulsar «Ver receta e ingredientes» se abre el apartado correspondiente del recetario.</p><p class="small muted"><a href="https://www.dsca.gob.es/sites/default/files/V2_PDF_RECETARIO.pdf" target="_blank" rel="noopener" style="color:var(--mint)">Abrir recetario oficial ↗</a></p>';
 }
-window.showDinnerRecipe=(id,portions=1)=>{
- const f=familyDinnerRecipes.find(x=>x.id===id);if(!f)return;
- const box=$('dinnerDetails_'+id);if(!box)return;
- box.innerHTML='<div class="notice small"><b>'+esc(f.name)+'</b><br>'+fmt(f.kcal)+' kcal por ración de referencia · Cantidad sugerida: '+fmt(portions)+' raciones · Total estimado: '+fmt(f.kcal*portions)+' kcal.<br><br><b>Ingredientes y preparación</b><br>Consulta la receta original, con sus cantidades e instrucciones, en el recetario oficial del Ministerio (página '+f.sourcePage+').<br><a href="https://www.dsca.gob.es/sites/default/files/V2_PDF_RECETARIO.pdf#page='+(f.sourcePage+1)+'" target="_blank" rel="noopener" style="color:var(--mint)">Ver ingredientes y preparación ↗</a></div>';
+window.showDinnerRecipe=async(id,portions=1)=>{
+ const f=familyDinnerRecipes.find(x=>x.id===id);
+ if(!f)return;
+ let host=document.getElementById('dinnerRecipeModal');
+ if(!host){host=document.createElement('div');host.id='dinnerRecipeModal';host.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);display:flex;align-items:flex-end;justify-content:center;padding:12px';document.body.appendChild(host)}
+ host.style.display='flex';
+ host.innerHTML='<div style="background:var(--panel,#192b40);color:var(--text);border:1px solid var(--line);border-radius:18px 18px 12px 12px;padding:18px;width:100%;max-width:620px;max-height:88vh;overflow:auto"><div class="row between"><h2 style="margin:0">'+esc(f.name)+'</h2><button class="ghost" onclick="document.getElementById(\'dinnerRecipeModal\').style.display=\'none\'">✕ Cerrar</button></div><p class="small muted">'+(Number.isFinite(f.kcal)?fmt(f.kcal)+' kcal por ración':'Calorías no disponibles')+' · Cantidad sugerida: '+fmt(portions)+' raciones</p><div id="dinnerRecipeModalBody" class="small"><p>Preparando la ficha de la receta…</p></div></div>';
+ const body=host.querySelector('#dinnerRecipeModalBody');
+ if(f.source==='TheMealDB'&&f.idMeal){
+  try{
+   const res=await fetch('https://www.themealdb.com/api/json/v1/1/lookup.php?i='+encodeURIComponent(f.idMeal));
+   const data=await res.json(),m=data.meals&&data.meals[0];if(!m)throw Error('No se pudo recuperar la receta.');
+   const ingredients=[];for(let i=1;i<=20;i++){const n=(m['strIngredient'+i]||'').trim(),q=(m['strMeasure'+i]||'').trim();if(n)ingredients.push([q,n].filter(Boolean).join(' '))}
+   body.innerHTML='<h3>Ingredientes</h3><ul>'+ingredients.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><h3>Preparación</h3><p style="white-space:pre-line">'+esc(m.strInstructions||'No hay instrucciones disponibles.')+'</p><p class="muted">Fuente: TheMealDB · Calorías estimadas por IA, no valores oficiales.</p>';
+  }catch(e){body.innerHTML='<p class="notice warn">'+esc(e.message)+'</p>'}
+ }else{
+  body.innerHTML='<p><b>Receta del recetario del Ministerio</b></p><p>Esta receta pertenece al recetario oficial. La ficha detallada de ingredientes y preparación aún no está transcrita en la aplicación, por lo que no voy a inventar cantidades ni pasos.</p><p>Referencia: página '+f.sourcePage+' del recetario. Esta ficha se completará con los datos originales.</p>';
+ }
 };
+window.addFamilyDinnerRecipe=(id,portions=1)=>{
+ const f=familyDinnerRecipes.find(x=>x.id===id)||window.onlineDinnerRecipes?.find(x=>x.id===id);if(!f)return;
+ const kcal=num(f.kcal)*num(portions);if(kcal<=0){alert('No hay una estimación calórica disponible para añadir este plato.');return}
+ meals.push(createMeal(f.name+' ('+fmt(portions)+' raciones)',kcal,num(f.protein)*num(portions),num(f.carbs)*num(portions),num(f.fat)*num(portions),'Cena',today()));
+ persist();renderHome();alert('Cena añadida al diario.');
+};
+window.onlineDinnerRecipes=[];
+window.refreshDinnerSuggestions=async()=>{
+ const btn=$('refreshDinnerSuggestions'),out=$('dailyRecipeSuggestion');
+ const day=meals.filter(m=>m.date===today()),consumed=sum(day),kcalLeft=Math.max(0,(num(settings.target)||2000)-consumed.kcal);
+ if(kcalLeft<=0){out.innerHTML='<div class="notice warn small">Ya has alcanzado tu objetivo calórico diario.</div>';return}
+ if(day.some(m=>mealSlotKey(m)==='mealDinner')){out.innerHTML='<div class="notice small">Ya tienes una cena registrada hoy.</div>';return}
+ btn.disabled=true;btn.textContent='Buscando recetas en internet…';out.innerHTML='<div class="notice small">Consultando recetas españolas, italianas y griegas…</div>';
+ try{
+  const areas=['Spanish','Italian','Greek'];
+  const lists=await Promise.all(areas.map(async a=>{const r=await fetch('https://www.themealdb.com/api/json/v1/1/filter.php?a='+a);if(!r.ok)throw Error('No se pudo consultar TheMealDB');return (await r.json()).meals||[]}));
+  let pool=lists.flat().filter((m,i,a)=>a.findIndex(x=>x.idMeal===m.idMeal)===i);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const details=await Promise.all(pool.slice(0,9).map(async m=>{try{const r=await fetch('https://www.themealdb.com/api/json/v1/1/lookup.php?i='+m.idMeal);return (await r.json()).meals?.[0]||null}catch{return null}}));
+  const usable=details.filter(Boolean).slice(0,6);if(!usable.length)throw Error('No se han encontrado recetas disponibles.');
+  let estimates=[];
+  if(settings.apiKey){
+   const prompt='Analiza estas recetas. Devuelve SOLO JSON con {"recipes":[{"id":"idMeal","name_es":"nombre español","kcal":numero,"protein":numero,"carbs":numero,"fat":numero}]} con nutrientes estimados por ración. No inventes precisión; usa estimaciones razonables a partir de ingredientes y cantidades. Recetas: '+JSON.stringify(usable.map(m=>({id:m.idMeal,name:m.strMeal,ingredients:Array.from({length:20},(_,i)=>({name:m['strIngredient'+(i+1)],measure:m['strMeasure'+(i+1)]})).filter(x=>x.name&&x.name.trim())})));
+   const rr=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':settings.apiKey},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}})});
+   if(rr.ok){const d=await rr.json(),txt=d.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'';const o=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));estimates=o.recipes||[]}
+  }
+  window.onlineDinnerRecipes=usable.map(m=>{const e=estimates.find(x=>String(x.id)===String(m.idMeal))||{};return {id:'webdinner-'+m.idMeal,idMeal:m.idMeal,source:'TheMealDB',name:e.name_es||m.strMeal,kcal:num(e.kcal),protein:num(e.protein),carbs:num(e.carbs),fat:num(e.fat),area:m.strArea||'',category:m.strCategory||''}}).filter(x=>x.kcal>0&&x.kcal<=kcalLeft);
+  if(!window.onlineDinnerRecipes.length)throw Error(settings.apiKey?'Las recetas encontradas no encajan en las calorías restantes. Vuelve a probar.':'Para calcular calorías de recetas online, configura tu clave Gemini en Ajustes.');
+  out.innerHTML='<div class="notice small"><b>Te quedan '+fmt(kcalLeft)+' kcal para cenar.</b> Nuevas recetas encontradas en internet; las calorías y macros son estimaciones de IA.</div>'+window.onlineDinnerRecipes.slice(0,5).map(f=>{const portions=Math.min(2,Math.floor((kcalLeft/f.kcal)*4)/4);return '<div class="meal" style="border-bottom:1px solid var(--line)"><div class="meal-icon">🌐</div><div class="grow"><div class="meal-title">'+esc(f.name)+'</div><div class="meal-meta">'+fmt(f.kcal*portions)+' kcal · '+fmt(portions)+' raciones · '+esc(f.area)+' · estimación IA</div><div class="meal-actions"><button class="ghost" onclick="showDinnerRecipe(\''+f.id+'\','+portions+')">Ver receta e ingredientes</button><button onclick="addFamilyDinnerRecipe(\''+f.id+'\','+portions+')">Añadir al diario</button></div></div></div>'}).join('');
+ }catch(e){out.innerHTML='<div class="notice warn small">'+esc(e.message)+'</div>'}
+ finally{btn.disabled=false;btn.textContent='🔄 Cambiar recomendaciones'}
+};
+
 function renderNutritionAssistant(){
  const box=$('nutritionAdvice'),out=$('nutritionSuggestions');
  const day=meals.filter(m=>m.date===today()),consumed=sum(day),exercise=exercises.filter(x=>x.date===today()).reduce((a,x)=>a+num(x.kcal),0);
