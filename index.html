@@ -604,14 +604,59 @@ async function analyzeDescription(){
  }finally{btn.disabled=false;btn.textContent='Calcular calorías y macros con IA'}
 }
 
-async function analyze(){let key=settings.apiKey;if(!key){showTab('settings');$('analysisStatus').textContent='Añade primero tu clave API gratuita de Google Gemini en Ajustes.';return}if(!selectedImage)return;let btn=$('analyzeBtn');btn.disabled=true;btn.textContent='Analizando…';$('analysisStatus').textContent='La IA está identificando los alimentos y estimando las raciones…';try{
-const prompt=`Eres un asistente de estimación nutricional. Analiza cuidadosamente la fotografía completa. Separa cada alimento y componente visible (incluye guarniciones, pan, bebidas, salsas, aliños y grasas añadidas solo cuando haya indicios). Para cada componente estima gramos comestibles y nutrientes de esa cantidad: kcal, proteína, hidratos y grasa. Distingue alimentos crudos/cocinados cuando afecte mucho al peso o composición. No confundas el tamaño del recipiente con la cantidad servida; usa plato/cubiertos solo como referencia aproximada. No inventes ingredientes que no se vean ni des por hecho aceite, azúcar o salsas ocultas: si son plausibles pero no comprobables, indícalo en notes y no los sumes como certeza. Si hay varios elementos, crea una fila por elemento. Evita falsa precisión y redondea gramos y nutrientes a valores razonables. La suma de foods debe coincidir con total. Indica confianza baja si la foto no permite identificar o cuantificar bien. Nota adicional del usuario: ${$('extraNote').value||'Sin detalles adicionales'}. Devuelve SOLO JSON válido, sin markdown ni texto adicional, con esta estructura exacta: {"name":"nombre breve del plato","confidence":"baja|media|alta","foods":[{"name":"alimento y preparación","grams":150,"kcal":200,"protein":10,"carbs":20,"fat":5}],"total":{"kcal":200,"protein":10,"carbs":20,"fat":5},"notes":"supuestos, incertidumbres y posibles ingredientes no verificables"}. Todos los valores numéricos deben ser números, no cadenas. Los nutrientes corresponden a la cantidad fotografiada.`;
-const imageParts=selectedImage.split(',');
-const mime=(imageParts[0].match(/data:(.*?);base64/)||[])[1]||'image/jpeg';
-const resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inlineData:{mimeType:mime,data:imageParts[1]}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})});
-if(!resp.ok){let msg=await resp.text();throw new Error(`Error Gemini ${resp.status}: ${msg.slice(0,400)}`)}
-const data=await resp.json();let txt=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('\n')||'';let clean=txt.replace(/```json|```/g,'').trim();let a=clean.indexOf('{'),b=clean.lastIndexOf('}');if(a<0||b<a)throw new Error('La IA no devolvió un resultado JSON válido.');currentResult=JSON.parse(clean.slice(a,b+1));showResult(currentResult);$('analysisStatus').textContent='Análisis completado. Revisa las cantidades antes de guardar.'; 
-}catch(e){$('analysisStatus').textContent='No se pudo analizar: '+e.message+' Comprueba tu clave de Google AI Studio, conexión y límites del nivel gratuito.';console.error(e)}finally{btn.disabled=false;btn.textContent='✨ Analizar con IA'}}
+async function analyze(){
+ const key=settings.apiKey;
+ if(!key){showTab('settings');$('analysisStatus').textContent='Añade primero tu clave API gratuita de Google Gemini en Ajustes.';return}
+ if(!selectedImage)return;
+ const btn=$('analyzeBtn');btn.disabled=true;btn.textContent='Analizando…';
+ $('analysisStatus').textContent='Preparando la fotografía para Gemini…';
+ try{
+  const prompt=`Eres un asistente de estimación nutricional. Analiza cuidadosamente la fotografía completa. Separa cada alimento y componente visible (incluye guarniciones, pan, bebidas, salsas, aliños y grasas añadidas solo cuando haya indicios). Para cada componente estima gramos comestibles y nutrientes de esa cantidad: kcal, proteína, hidratos y grasa. Distingue alimentos crudos/cocinados cuando afecte mucho al peso o composición. No confundas el tamaño del recipiente con la cantidad servida; usa plato/cubiertos solo como referencia aproximada. No inventes ingredientes que no se vean ni des por hecho aceite, azúcar o salsas ocultas: si son plausibles pero no comprobables, indícalo en notes y no los sumes como certeza. Si hay varios elementos, crea una fila por elemento. Evita falsa precisión y redondea gramos y nutrientes a valores razonables. La suma de foods debe coincidir con total. Indica confianza baja si la foto no permite identificar o cuantificar bien. Nota adicional del usuario: ${$('extraNote').value||'Sin detalles adicionales'}. Devuelve SOLO JSON válido, sin markdown ni texto adicional, con esta estructura exacta: {"name":"nombre breve del plato","confidence":"baja|media|alta","foods":[{"name":"alimento y preparación","grams":150,"kcal":200,"protein":10,"carbs":20,"fat":5}],"total":{"kcal":200,"protein":10,"carbs":20,"fat":5},"notes":"supuestos, incertidumbres y posibles ingredientes no verificables"}. Todos los valores numéricos deben ser números, no cadenas. Los nutrientes corresponden a la cantidad fotografiada.`;
+  const imageParts=selectedImage.split(',');
+  const mime=(imageParts[0].match(/data:(.*?);base64/)||[])[1]||'image/jpeg';
+  if(!imageParts[1])throw new Error('No se ha podido leer la fotografía. Selecciónala de nuevo.');
+  let parsed=null,lastError='';
+  for(const model of ['gemini-3.8-flash','gemini-3.5-flash-lite']){
+   $('analysisStatus').textContent='Analizando fotografía con '+model+'…';
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     const resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt},{inlineData:{mimeType:mime,data:imageParts[1]}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})
+     });
+     if(!resp.ok){
+      const body=(await resp.text()).slice(0,400);lastError='Gemini '+resp.status+': '+body;
+      if([400,401,403].includes(resp.status))throw new Error(lastError);
+      if(attempt===0&&[404,429,500,502,503,504].includes(resp.status)){await new Promise(r=>setTimeout(r,1200));continue}
+      break;
+     }
+     const data=await resp.json();
+     const txt=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('\n')||'';
+     const clean=txt.replace(/```json|```/g,'').trim();
+     const a=clean.indexOf('{'),b=clean.lastIndexOf('}');
+     if(a<0||b<a)throw new Error('Gemini no devolvió un resultado JSON válido.');
+     const candidate=JSON.parse(clean.slice(a,b+1));
+     if(!candidate.total||!Array.isArray(candidate.foods))throw new Error('La respuesta no contiene el desglose nutricional esperado.');
+     parsed=candidate;break;
+    }catch(err){
+     lastError=String(err.message||err);
+     if(/Gemini (400|401|403)/.test(lastError))throw err;
+     if(attempt===0){await new Promise(r=>setTimeout(r,1000));continue}
+    }
+   }
+   if(parsed)break;
+  }
+  if(!parsed)throw new Error(lastError||'No se pudo analizar la fotografía con los modelos disponibles.');
+  currentResult=parsed;showResult(currentResult);
+  $('analysisStatus').textContent='Análisis completado. Revisa las cantidades antes de guardar.';
+ }catch(e){
+  const msg=String(e.message||e);
+  if(/Gemini 401|Gemini 403/.test(msg))$('analysisStatus').textContent='La clave API no es válida o no tiene permiso para usar Gemini. Revísala en Ajustes.';
+  else if(/Gemini 429|Gemini 500|Gemini 502|Gemini 503|Gemini 504/.test(msg))$('analysisStatus').textContent='Gemini está temporalmente saturado o has alcanzado el límite de uso. Inténtalo más tarde.';
+  else $('analysisStatus').textContent='No se pudo analizar la fotografía: '+msg;
+  console.error(e);
+ }finally{btn.disabled=false;btn.textContent='✨ Analizar con IA'}
+}
 function showResult(r){$('resultPanel').classList.remove('hidden');$('confidence').textContent='Confianza: '+(r.confidence||'no indicada');$('foodBreakdown').innerHTML=(r.foods||[]).map((f,i)=>`<div class="result-food" style="border:1px solid var(--line);border-radius:14px;padding:12px;margin:9px 0"><b>${esc(f.name)}</b><div class="grid2" style="margin-top:8px"><label class="small">Cantidad (g)<input type="number" min="0" step="1" data-food-index="${i}" data-food-field="grams" value="${num(f.grams)}"></label><label class="small">Calorías<input type="number" min="0" step="1" data-food-index="${i}" data-food-field="kcal" value="${num(f.kcal)}"></label><label class="small">Proteínas (g)<input type="number" min="0" step=".1" data-food-index="${i}" data-food-field="protein" value="${num(f.protein)}"></label><label class="small">Hidratos (g)<input type="number" min="0" step=".1" data-food-index="${i}" data-food-field="carbs" value="${num(f.carbs)}"></label><label class="small">Grasas (g)<input type="number" min="0" step=".1" data-food-index="${i}" data-food-field="fat" value="${num(f.fat)}"></label></div></div>`).join('')+`<p class="small muted">${esc(r.notes||'')}</p>`;refreshResultTotals()}
 function refreshResultTotals(){if(!currentResult)return;let foods=currentResult.foods||[],total={kcal:0,protein:0,carbs:0,fat:0};foods.forEach(f=>{['kcal','protein','carbs','fat'].forEach(k=>total[k]+=num(f[k]))});currentResult.total=total;$('resultKcal').textContent=fmt(total.kcal);$('rProtein').textContent=fmt(total.protein)+' g';$('rCarbs').textContent=fmt(total.carbs)+' g';$('rFat').textContent=fmt(total.fat)+' g'}
 $('foodBreakdown').addEventListener('input',e=>{let el=e.target;if(!el.matches('[data-food-index][data-food-field]')||!currentResult)return;let i=Number(el.dataset.foodIndex),field=el.dataset.foodField;if(!currentResult.foods?.[i])return;currentResult.foods[i][field]=num(el.value);refreshResultTotals()});
