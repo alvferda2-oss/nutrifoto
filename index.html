@@ -313,7 +313,13 @@ function renderNutritionAssistant(){
  out.innerHTML=html;
 }
 
-function mealSlotKey(m){const raw=String(m.type??m.mealType??m.category??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();if(['desayuno','breakfast','mealbreakfast'].includes(raw))return 'mealBreakfast';if(['comida','almuerzo','lunch','principal','plato principal','mealLunch'.toLowerCase()].includes(raw))return 'mealLunch';if(['cena','dinner','supper','mealdinner'].includes(raw))return 'mealDinner';return 'mealSnacks'}
+function mealSlotKey(m){
+ const raw=String(m.type??m.mealType??m.category??m.slot??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/[\s_-]+/g,'');
+ if(raw.includes('desay')||raw==='breakfast'||raw==='morning')return 'mealBreakfast';
+ if(raw.includes('comida')||raw.includes('almuerzo')||raw==='lunch'||raw==='mealprincipal'||raw==='principal')return 'mealLunch';
+ if(raw.includes('cena')||raw==='dinner'||raw==='supper')return 'mealDinner';
+ return 'mealSnacks';
+}
 function renderHome(){
  const list=meals.filter(m=>String(m.date||'').slice(0,10)===today());
  const totals=sum(list),target=num(settings.target)||2000;
