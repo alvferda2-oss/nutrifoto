@@ -243,25 +243,16 @@ const familyDinnerRecipes=[
 ];
 function suggestDailyRecipe(){
  const out=$('dailyRecipeSuggestion'),day=meals.filter(m=>m.date===today()),consumed=sum(day),target=num(settings.target)||2000,kcalLeft=Math.max(0,target-consumed.kcal);
- if(kcalLeft<=0){out.innerHTML='<div class="notice warn small">Ya has alcanzado tu límite calórico disponible para hoy.</div>';return}
+ if(kcalLeft<=0){out.innerHTML='<div class="notice warn small">Ya has alcanzado tu objetivo calórico diario.</div>';return}
  if(day.some(m=>mealSlotKey(m)==='mealDinner')){out.innerHTML='<div class="notice small">Ya tienes una cena registrada hoy.</div>';return}
- const candidates=familyDinnerRecipes.filter(f=>f.category==='Plato completo'&&Number.isFinite(f.kcal)).map(f=>{
-  const portions=Math.min(2,Math.floor((kcalLeft/f.kcal)*4)/4);
-  if(portions<0.25)return null;
-  const kcal=Math.round(f.kcal*portions*100)/100;
-  return {...f,portions,kcal,fit:kcal/kcalLeft};
- }).filter(Boolean).sort((a,b)=>b.fit-a.fit).slice(0,5);
- const missing=familyDinnerRecipes.filter(f=>!Number.isFinite(f.kcal)).length;
- if(!candidates.length){out.innerHTML='<div class="notice warn small">No hay una ración mínima de las recetas principales que encaje en las '+fmt(kcalLeft)+' kcal disponibles. Puedes revisar el catálogo completo.</div>';return}
- out.innerHTML='<div class="notice small" style="margin-bottom:10px"><b>Te quedan '+fmt(kcalLeft)+' kcal para cenar.</b> He ajustado automáticamente la cantidad de cada plato para no superar ese límite.</div>'+candidates.map((f,i)=>'<div class="meal" style="border:0;border-bottom:1px solid var(--line)"><div class="meal-icon">'+(i===0?'🥇':'🍽️')+'</div><div class="grow"><div class="meal-title">'+esc(f.name)+'</div><div class="meal-meta"><b>'+fmt(f.kcal)+' kcal</b> · '+fmt(f.portions)+' raciones de referencia ('+fmt(f.kcal/f.portions)+' kcal/ración)</div><div class="meal-actions"><button onclick="addFamilyDinnerRecipe(\''+f.id+'\','+f.portions+')">Añadir esta cena al diario</button></div></div></div>').join('')+'<details style="margin-top:12px"><summary>Ver catálogo completo del recetario ('+familyDinnerRecipes.length+' recetas)</summary><div class="small" style="margin-top:8px">'+familyDinnerRecipes.map(f=>'<div style="padding:5px 0;border-bottom:1px solid var(--line)">'+esc(f.name)+' <span class="muted">· '+(Number.isFinite(f.kcal)?fmt(f.kcal)+' kcal/ración':'kcal no legibles en la fuente')+' · '+esc(f.category)+'</span></div>').join('')+'</div></details><p class="small muted">Calorías por ración según el recetario oficial del Ministerio. La cantidad sugerida se calcula proporcionalmente sobre esa ración; no modifica los valores originales.</p><p class="small muted">Fuente: <a href="https://www.dsca.gob.es/sites/default/files/V2_PDF_RECETARIO.pdf" target="_blank" rel="noopener" style="color:var(--mint)">Recetario oficial «Comida rápida, barata y saludable» ↗</a></p>';
+ const candidates=familyDinnerRecipes.filter(f=>f.category==='Plato completo'&&Number.isFinite(f.kcal)).map(f=>{const portions=Math.min(2,Math.floor((kcalLeft/f.kcal)*4)/4);if(portions<.25)return null;const kcal=Math.round(f.kcal*portions*100)/100;return {...f,portions,kcal,fit:kcal/kcalLeft}}).filter(Boolean).sort((a,b)=>b.fit-a.fit).slice(0,5);
+ if(!candidates.length){out.innerHTML='<div class="notice warn small">No hay una ración mínima que encaje en las '+fmt(kcalLeft)+' kcal disponibles.</div>';return}
+ out.innerHTML='<div class="notice small" style="margin-bottom:10px"><b>Te quedan '+fmt(kcalLeft)+' kcal para cenar.</b> Las sugerencias se ajustan a tu objetivo diario, sin sumar el ejercicio.</div>'+candidates.map((f,i)=>'<div class="meal" style="border:0;border-bottom:1px solid var(--line)"><div class="meal-icon">'+(i===0?'🥇':'🍽️')+'</div><div class="grow"><div class="meal-title">'+esc(f.name)+'</div><div class="meal-meta"><b>'+fmt(f.kcal)+' kcal</b> · '+fmt(f.portions)+' raciones de referencia ('+fmt(f.kcal/f.portions)+' kcal/ración)</div><div class="meal-actions"><button class="ghost" onclick="showDinnerRecipe(\''+f.id+'\','+f.portions+')">Ver receta e ingredientes</button><button onclick="addFamilyDinnerRecipe(\''+f.id+'\','+f.portions+')">Añadir al diario</button></div><div id="dinnerDetails_'+f.id+'" class="small" style="margin-top:8px"></div></div></div>').join('')+'<details style="margin-top:12px"><summary>Ver catálogo completo ('+familyDinnerRecipes.length+' recetas)</summary><div class="small" style="margin-top:8px">'+familyDinnerRecipes.map(f=>'<div style="padding:5px 0;border-bottom:1px solid var(--line)">'+esc(f.name)+' <span class="muted">· '+(Number.isFinite(f.kcal)?fmt(f.kcal)+' kcal/ración':'kcal no disponible')+' · '+esc(f.category)+'</span></div>').join('')+'</div></details><p class="small muted">Recetas y calorías del recetario oficial. Consulta los ingredientes y preparación completos en el documento original.</p><p class="small muted"><a href="https://www.dsca.gob.es/sites/default/files/V2_PDF_RECETARIO.pdf" target="_blank" rel="noopener" style="color:var(--mint)">Abrir recetario oficial ↗</a></p>';
 }
-window.addFamilyDinnerRecipe=(id,portions=1)=>{
- const f=familyDinnerRecipes.find(x=>x.id===id);if(!f||!Number.isFinite(f.kcal))return;
- const qty=Math.max(.25,Number(portions)||1),kcal=Math.round(f.kcal*qty*100)/100;
- const day=meals.filter(m=>m.date===today()),consumed=sum(day),left=(num(settings.target)||2000)-consumed.kcal;
- if(day.some(m=>mealSlotKey(m)==='mealDinner')){alert('Ya hay una cena registrada hoy.');return}
- if(kcal>left+0.01){alert('La cantidad supera las calorías disponibles. Vuelve a calcular la sugerencia.');suggestDailyRecipe();return}
- meals.push(createMeal(f.name+' ('+fmt(qty)+' raciones)',kcal,0,0,0,'Cena',today()));persist();renderHome();$('dailyRecipeSuggestion').innerHTML='<div class="notice small">Cena añadida: '+esc(f.name)+' · '+fmt(qty)+' raciones · '+fmt(kcal)+' kcal.</div>';
+window.showDinnerRecipe=(id,portions=1)=>{
+ const f=familyDinnerRecipes.find(x=>x.id===id);if(!f)return;
+ const box=$('dinnerDetails_'+id);if(!box)return;
+ box.innerHTML='<div class="notice small"><b>'+esc(f.name)+'</b><br>'+fmt(f.kcal)+' kcal por ración de referencia · Cantidad sugerida: '+fmt(portions)+' raciones · Total estimado: '+fmt(f.kcal*portions)+' kcal.<br><br><b>Ingredientes y preparación</b><br>Consulta la receta original, con sus cantidades e instrucciones, en el recetario oficial del Ministerio (página '+f.sourcePage+').<br><a href="https://www.dsca.gob.es/sites/default/files/V2_PDF_RECETARIO.pdf#page='+(f.sourcePage+1)+'" target="_blank" rel="noopener" style="color:var(--mint)">Ver ingredientes y preparación ↗</a></div>';
 };
 function renderNutritionAssistant(){
  const box=$('nutritionAdvice'),out=$('nutritionSuggestions');
