@@ -200,39 +200,68 @@ window.addSuggestedFood=(id,grams)=>{
  persist();renderHome();alert('Añadido al diario: '+f.name+' ('+g+' g).');
 };
 const familyDinnerRecipes=[
- {id:'dsca-kale-chips',name:'Chips de kale',kcal:88.10,protein:6.50,carbs:4.10,fat:4.25,ingredients:'Kale, AOVE y especias.',method:'Cortar el kale, mezclar con aceite y especias y hornear a 200 ºC unos 10 minutos.',sourcePage:14,category:'Entrante'},
- {id:'dsca-beet-hummus',name:'Hummus de remolacha con crudités',kcal:461.97,protein:14.77,carbs:33.38,fat:29.93,ingredients:'Remolacha cocida, garbanzos cocidos, ajo, comino, pimentón, limón, yogur, tahini y AOVE; crudités de pimiento y apio.',method:'Triturar los ingredientes del hummus y servir con las verduras cortadas.',sourcePage:20,category:'Entrante'},
- {id:'dsca-zucchini-noodles',name:'Tallarines de calabacín y zanahoria con vinagreta de nueces',kcal:222.14,protein:4.76,carbs:10.77,fat:17.78,ingredients:'Calabacín, zanahoria, ajo, nueces, sésamo, AOVE, vinagre y mostaza de Dijon.',method:'Formar tallarines con las verduras, saltear y mezclar con la vinagreta; terminar con nueces y sésamo.',sourcePage:50,category:'Cena ligera'},
- {id:'dsca-chicken-skewers',name:'Brocheta de pollo especiado',kcal:316.08,protein:38.69,carbs:12.34,fat:12.44,ingredients:'Pechuga de pollo, cebolla, tomates cherry, nectarina, pimiento verde, rúcula, nueces, limón, AOVE y especias.',method:'Marinar el pollo con cebolla, limón y especias; montar brochetas con fruta y verduras y cocinar a la plancha. Acompañar con rúcula y nueces.',sourcePage:52,category:'Cena'},
- {id:'dsca-bean-tuna-burgers',name:'Mini hamburguesas de alubias y atún',kcal:402.38,protein:38.61,carbs:24.59,fat:16.62,ingredients:'Alubias blancas cocidas, atún en conserva, huevo, pan rallado, mostaza, orégano, limón y hojas verdes con tomate.',method:'Aplastar las alubias, mezclar con atún, huevo, pan rallado y condimentos; formar mini hamburguesas y dorar en sartén antiadherente.',sourcePage:54,category:'Cena'},
- {id:'dsca-chicken-poke',name:'Poke de pollo al estilo Harvard',kcal:450.76,protein:40.27,carbs:38.76,fat:14.96,ingredients:'Pechuga de pollo, arroz integral, melocotón, melón, canónigos, tomate cherry, pepino, anacardos, limón y AOVE.',method:'Saltear el pollo, preparar el arroz y montar el bol con frutas, verduras y anacardos; aliñar con limón y AOVE.',sourcePage:56,category:'Cena'},
- {id:'dsca-rainbow-wrap',name:'Rainbow wrap con salsa de anchoas',kcal:274.17,protein:15.53,carbs:13.84,fat:17.41,ingredients:'Tortillas integrales, queso fresco, cebolla morada, espinacas, zanahoria, pimiento rojo, huevos, anchoas, ajo, limón y AOVE.',method:'Cocer los huevos y triturarlos con anchoas, ajo, aceite y limón para la salsa. Rellenar las tortillas con verduras y queso y servir con la salsa.',sourcePage:58,category:'Cena ligera'},
- {id:'dsca-mini-green-pizza',name:'Mini green pizza',kcal:408.48,protein:17.48,carbs:5.53,fat:35.16,ingredients:'Pitas integrales, brócoli, mozzarella fresca, rúcula, parmesano, nueces, ajo y AOVE.',method:'Cocinar el brócoli al vapor o microondas; triturar rúcula, ajo, parmesano, nueces y aceite para el pesto. Montar sobre las pitas con mozzarella y gratinar.',sourcePage:60,category:'Cena'},
- {id:'dsca-seabass',name:'Lubina con patatas y cama de verduras',kcal:388.86,protein:45.94,carbs:20,fat:13.90,ingredients:'Lomos de lubina, patatas, cebolla, tomate, pimientos de colores y AOVE.',method:'Cocer las patatas en microondas. Cocinar cebolla, tomate y pimientos; colocar la lubina encima y cocinar tapada hasta que esté hecha.',sourcePage:62,category:'Cena'},
- {id:'dsca-berry-mushroom-couscous',name:'Ensalada de frutos rojos, setas y cuscús',kcal:387.62,protein:16.54,carbs:31.27,fat:21.82,ingredients:'Cuscús integral, setas ostra, brotes de lechuga, queso de cabra, frutos rojos, ajo, AOVE y cebollino.',method:'Hidratar el cuscús, saltear las setas con ajo, montar con brotes, queso de cabra y frutos rojos y acompañar con el cuscús.',sourcePage:64,category:'Cena'},
- {id:'dsca-student-spaghetti',name:'Espaguetis del estudiante',kcal:515.62,protein:23.19,carbs:61.84,fat:19.5,ingredients:'Espaguetis integrales, sardinas en conserva, tomate triturado, aceitunas negras, ajo, AOVE y orégano.',method:'Cocer la pasta. Preparar salsa de tomate con ajo y orégano y mezclar con las sardinas escurridas y aceitunas.',sourcePage:66,category:'Cena'},
- {id:'dsca-potato-zucchini-omelette',name:'Tortilla de patata y calabacín al microondas',kcal:229.34,protein:4.38,carbs:26.90,fat:11.58,ingredients:'Patata, calabacín, cebolla, huevos, AOVE y sal.',method:'Cortar patata, calabacín y cebolla; cocinar en recipiente apto para microondas con aceite y después cuajar con huevo.',sourcePage:68,category:'Cena ligera'}
+ {id:'dsca-kale-chips',name:'Chips de kale',kcal:88.10,category:'Entrante',sourcePage:14},
+ {id:'dsca-guacamole',name:'Guacamole con palitos de zanahoria',kcal:244.30,category:'Entrante',sourcePage:16},
+ {id:'dsca-pickled-carrots',name:'Zanahorias encurtidas «para mañana»',kcal:131.51,category:'Entrante',sourcePage:18},
+ {id:'dsca-beet-hummus',name:'Hummus de remolacha con crudités',kcal:461.97,category:'Entrante',sourcePage:20},
+ {id:'dsca-watermelon-gazpacho',name:'Gazpacho de sandía y feta',kcal:310.40,category:'Entrante',sourcePage:26},
+ {id:'dsca-beet-carpaccio',name:'Carpaccio de remolacha y champiñón',kcal:361.92,category:'Entrante',sourcePage:28},
+ {id:'dsca-pumpkin-cream',name:'Crema de calabaza y queso azul',kcal:375.74,category:'Entrante',sourcePage:30},
+ {id:'dsca-fake-sushi',name:'Falso sushi',kcal:null,category:'Entrante',sourcePage:32},
+ {id:'dsca-potatoes-two-sauces',name:'Patatitas dos salsas',kcal:336.08,category:'Entrante',sourcePage:34},
+ {id:'dsca-pea-dip',name:'Dip de guisantes',kcal:null,category:'Entrante',sourcePage:36},
+ {id:'dsca-eggplant-boats',name:'Barquitas de berenjena',kcal:191.88,category:'Entrante',sourcePage:38},
+ {id:'dsca-avocado-toast',name:'Tosta de aguacate con requesón',kcal:350.61,category:'Entrante',sourcePage:40},
+ {id:'dsca-escarole-pomegranate',name:'Escarola con granada',kcal:181.99,category:'Entrante',sourcePage:42},
+ {id:'dsca-sardine-escabeche',name:'Escabeche de sardinas',kcal:542.33,category:'Entrante',sourcePage:44},
+ {id:'dsca-bean-confetti',name:'Alubia confetti',kcal:403.95,category:'Plato completo',sourcePage:46},
+ {id:'dsca-salmon-microwave',name:'Salmón exprés al microondas',kcal:561.81,category:'Plato completo',sourcePage:48},
+ {id:'dsca-zucchini-noodles',name:'Tallarines de calabacín y zanahoria con vinagreta de nueces',kcal:222.14,category:'Plato completo',sourcePage:50},
+ {id:'dsca-chicken-skewers',name:'Brocheta de pollo especiado',kcal:316.08,category:'Plato completo',sourcePage:52},
+ {id:'dsca-bean-tuna-burgers',name:'Mini hamburguesas de alubias y atún',kcal:402.38,category:'Plato completo',sourcePage:54},
+ {id:'dsca-chicken-poke',name:'Poke de pollo al estilo Harvard',kcal:450.76,category:'Plato completo',sourcePage:56},
+ {id:'dsca-rainbow-wrap',name:'Rainbow wrap con salsa de anchoas',kcal:274.17,category:'Plato completo',sourcePage:58},
+ {id:'dsca-mini-green-pizza',name:'Mini green pizza',kcal:408.48,category:'Plato completo',sourcePage:60},
+ {id:'dsca-seabass',name:'Lubina con patatas y cama de verduras',kcal:388.86,category:'Plato completo',sourcePage:62},
+ {id:'dsca-berry-mushroom-couscous',name:'Ensalada de frutos rojos, setas y cuscús',kcal:387.62,category:'Plato completo',sourcePage:64},
+ {id:'dsca-student-spaghetti',name:'Espaguetis del estudiante',kcal:515.62,category:'Plato completo',sourcePage:66},
+ {id:'dsca-potato-zucchini-omelette',name:'Tortilla de patata y calabacín al microondas',kcal:229.34,category:'Plato completo',sourcePage:68},
+ {id:'dsca-pitas-egg-spinach',name:'Pitas con huevo, espinacas y queso',kcal:302.68,category:'Plato completo',sourcePage:70},
+ {id:'dsca-artichokes-prawns',name:'Alcachofas con langostinos',kcal:242.59,category:'Plato completo',sourcePage:72},
+ {id:'dsca-lentils-rice',name:'Lentejas con arroz y cúrcuma',kcal:593,category:'Plato completo',sourcePage:74},
+ {id:'dsca-chickpeas-ratatouille',name:'Garbanzos con pisto y ras el hanout',kcal:297.95,category:'Plato completo',sourcePage:76},
+ {id:'dsca-escalivada-cod',name:'Escalivada con germinados y bacalao',kcal:395.86,category:'Plato completo',sourcePage:78},
+ {id:'dsca-ensaladilla-cup',name:'Copazo de ensaladilla',kcal:null,category:'Plato completo',sourcePage:80},
+ {id:'dsca-mushroom-spinach-omelette',name:'Tortilla de setas y espinacas',kcal:210.73,category:'Plato completo',sourcePage:82},
+ {id:'dsca-olleta-rice',name:'Olleta de arroz integral',kcal:424.80,category:'Plato completo',sourcePage:84},
+ {id:'dsca-ramen',name:'Ramen casero',kcal:311.15,category:'Plato completo',sourcePage:86},
+ {id:'dsca-yogurt-chocolate-icecream',name:'Helado casero de yogur, chocolate y plátano',kcal:121.59,category:'Postre',sourcePage:90},
+ {id:'dsca-banana-blueberry-smoothie',name:'Batido de plátano y arándanos con avena',kcal:232.60,category:'Postre',sourcePage:92},
+ {id:'dsca-chia-mango-pudding',name:'Pudding de chía con mango',kcal:277.76,category:'Postre',sourcePage:94},
+ {id:'dsca-grilled-pineapple',name:'Piña a la plancha con cardamomo',kcal:131.68,category:'Postre',sourcePage:96},
+ {id:'dsca-orange-chocolate',name:'Naranja con chocolate negro y hierbabuena',kcal:null,category:'Postre',sourcePage:98}
 ];
 function suggestDailyRecipe(){
- const out=$('dailyRecipeSuggestion'),day=meals.filter(m=>m.date===today()),consumed=sum(day),burn=exercises.filter(x=>x.date===today()).reduce((a,x)=>a+num(x.kcal),0),target=num(settings.target)||2000,kcalLeft=Math.max(0,target+burn-consumed.kcal),proteinGoal=num(settings.goalProtein),proteinLeft=Math.max(0,proteinGoal-consumed.protein),carbGoal=num(settings.goalCarbs),carbLeft=Math.max(0,carbGoal-consumed.carbs),fatGoal=num(settings.goalFat),fatLeft=Math.max(0,fatGoal-consumed.fat);
- if(kcalLeft<=0){out.innerHTML='<div class="notice warn small">Ya has alcanzado o superado tu límite calórico disponible contando el ejercicio registrado. No hace falta forzar otra comida.</div>';return}
- if(day.some(m=>mealSlotKey(m)==='mealDinner')){out.innerHTML='<div class="notice small">Ya tienes una cena registrada hoy. Si todavía no la has terminado de registrar, actualiza el diario y vuelve a calcular.</div>';return}
- const candidates=familyDinnerRecipes.filter(f=>f.category!=='Entrante'&&f.kcal<=kcalLeft).map(f=>{
-  const proteinFit=proteinLeft>0?Math.min(f.protein,proteinLeft)/proteinLeft:f.protein/50;
-  const carbPenalty=carbGoal>0&&f.carbs>carbLeft?Math.min(1,(f.carbs-carbLeft)/Math.max(f.carbs,1)):.0;
-  const fatPenalty=fatGoal>0&&f.fat>fatLeft?Math.min(1,(f.fat-fatLeft)/Math.max(f.fat,1)):.0;
-  const calorieFit=f.kcal/kcalLeft;
-  return {...f,score:proteinFit*.55+(f.protein/f.kcal)*100*.25+calorieFit*.2-carbPenalty*.12-fatPenalty*.18};
- }).sort((a,b)=>b.score-a.score).slice(0,3);
- if(!candidates.length){out.innerHTML='<div class="notice warn small">Ninguna de las cenas del recetario cabe en las '+fmt(kcalLeft)+' kcal que te quedan hoy. No voy a recomendarte una ración que supere tu objetivo. Puedes elegir una cantidad menor o dejar la cena para otro momento.</div>';return}
- out.innerHTML='<div class="notice small" style="margin-bottom:10px"><b>Presupuesto para la cena:</b> '+fmt(kcalLeft)+' kcal disponibles. Pendiente de objetivos: proteínas '+fmt(proteinLeft)+' g'+(carbGoal?' · hidratos '+fmt(carbLeft)+' g':'')+(fatGoal?' · grasas '+fmt(fatLeft)+' g':'')+'.</div>'+candidates.map((f,i)=>'<div class="meal" style="border:0;border-bottom:1px solid var(--line)"><div class="meal-icon">'+(i===0?'🥇':'🍽️')+'</div><div class="grow"><div class="meal-title">'+esc(f.name)+'</div><div class="meal-meta"><b>'+fmt(f.kcal)+' kcal</b> · P '+fmt(f.protein)+' g · HC '+fmt(f.carbs)+' g · G '+fmt(f.fat)+' g</div><div class="meal-meta" style="margin-top:5px">'+esc(f.ingredients)+'</div><div class="meal-meta" style="margin-top:5px">'+esc(f.method)+'</div><div class="meal-actions"><button onclick="addFamilyDinnerRecipe(\''+f.id+'\')">Añadir esta cena al diario</button></div></div></div>').join('')+'<p class="small muted">Recetas del recetario oficial «Comida rápida, barata y saludable». Las kcal y macros por ración se han tomado de su tabla nutricional; son valores publicados para la ración indicada, no una adaptación automática de cantidades.</p><p class="small muted">Fuente: <a href="https://www.dsca.gob.es/sites/default/files/V2_PDF_RECETARIO.pdf" target="_blank" rel="noopener" style="color:var(--mint)">Recetario oficial del Ministerio de Consumo ↗</a></p>';
+ const out=$('dailyRecipeSuggestion'),day=meals.filter(m=>m.date===today()),consumed=sum(day),burn=exercises.filter(x=>x.date===today()).reduce((a,x)=>a+num(x.kcal),0),target=num(settings.target)||2000,kcalLeft=Math.max(0,target+burn-consumed.kcal);
+ if(kcalLeft<=0){out.innerHTML='<div class="notice warn small">Ya has alcanzado tu límite calórico disponible para hoy.</div>';return}
+ if(day.some(m=>mealSlotKey(m)==='mealDinner')){out.innerHTML='<div class="notice small">Ya tienes una cena registrada hoy.</div>';return}
+ const candidates=familyDinnerRecipes.filter(f=>f.category==='Plato completo'&&Number.isFinite(f.kcal)).map(f=>{
+  const portions=Math.min(2,Math.floor((kcalLeft/f.kcal)*4)/4);
+  if(portions<0.25)return null;
+  const kcal=Math.round(f.kcal*portions*100)/100;
+  return {...f,portions,kcal,fit:kcal/kcalLeft};
+ }).filter(Boolean).sort((a,b)=>b.fit-a.fit).slice(0,5);
+ const missing=familyDinnerRecipes.filter(f=>!Number.isFinite(f.kcal)).length;
+ if(!candidates.length){out.innerHTML='<div class="notice warn small">No hay una ración mínima de las recetas principales que encaje en las '+fmt(kcalLeft)+' kcal disponibles. Puedes revisar el catálogo completo.</div>';return}
+ out.innerHTML='<div class="notice small" style="margin-bottom:10px"><b>Te quedan '+fmt(kcalLeft)+' kcal para cenar.</b> He ajustado automáticamente la cantidad de cada plato para no superar ese límite.</div>'+candidates.map((f,i)=>'<div class="meal" style="border:0;border-bottom:1px solid var(--line)"><div class="meal-icon">'+(i===0?'🥇':'🍽️')+'</div><div class="grow"><div class="meal-title">'+esc(f.name)+'</div><div class="meal-meta"><b>'+fmt(f.kcal)+' kcal</b> · '+fmt(f.portions)+' raciones de referencia ('+fmt(f.kcal/f.portions)+' kcal/ración)</div><div class="meal-actions"><button onclick="addFamilyDinnerRecipe(\''+f.id+'\','+f.portions+')">Añadir esta cena al diario</button></div></div></div>').join('')+'<details style="margin-top:12px"><summary>Ver catálogo completo del recetario ('+familyDinnerRecipes.length+' recetas)</summary><div class="small" style="margin-top:8px">'+familyDinnerRecipes.map(f=>'<div style="padding:5px 0;border-bottom:1px solid var(--line)">'+esc(f.name)+' <span class="muted">· '+(Number.isFinite(f.kcal)?fmt(f.kcal)+' kcal/ración':'kcal no legibles en la fuente')+' · '+esc(f.category)+'</span></div>').join('')+'</div></details><p class="small muted">Calorías por ración según el recetario oficial del Ministerio. La cantidad sugerida se calcula proporcionalmente sobre esa ración; no modifica los valores originales.</p><p class="small muted">Fuente: <a href="https://www.dsca.gob.es/sites/default/files/V2_PDF_RECETARIO.pdf" target="_blank" rel="noopener" style="color:var(--mint)">Recetario oficial «Comida rápida, barata y saludable» ↗</a></p>';
 }
-window.addFamilyDinnerRecipe=id=>{
- const f=familyDinnerRecipes.find(x=>x.id===id);if(!f)return;
+window.addFamilyDinnerRecipe=(id,portions=1)=>{
+ const f=familyDinnerRecipes.find(x=>x.id===id);if(!f||!Number.isFinite(f.kcal))return;
+ const qty=Math.max(.25,Number(portions)||1),kcal=Math.round(f.kcal*qty*100)/100;
  const day=meals.filter(m=>m.date===today()),consumed=sum(day),burn=exercises.filter(x=>x.date===today()).reduce((a,x)=>a+num(x.kcal),0),left=(num(settings.target)||2000)+burn-consumed.kcal;
  if(day.some(m=>mealSlotKey(m)==='mealDinner')){alert('Ya hay una cena registrada hoy.');return}
- if(f.kcal>left){alert('Esta cena ya no cabe en las calorías disponibles. Vuelve a calcular la sugerencia.');suggestDailyRecipe();return}
- meals.push(createMeal(f.name,f.kcal,f.protein,f.carbs,f.fat,'Cena',today()));persist();renderHome();$('dailyRecipeSuggestion').innerHTML='<div class="notice small">Cena añadida al diario: '+esc(f.name)+'. Se han registrado '+fmt(f.kcal)+' kcal · P '+fmt(f.protein)+' g · HC '+fmt(f.carbs)+' g · G '+fmt(f.fat)+' g.</div>';
+ if(kcal>left+0.01){alert('La cantidad supera las calorías disponibles. Vuelve a calcular la sugerencia.');suggestDailyRecipe();return}
+ meals.push(createMeal(f.name+' ('+fmt(qty)+' raciones)',kcal,0,0,0,'Cena',today()));persist();renderHome();$('dailyRecipeSuggestion').innerHTML='<div class="notice small">Cena añadida: '+esc(f.name)+' · '+fmt(qty)+' raciones · '+fmt(kcal)+' kcal.</div>';
 };
 function renderNutritionAssistant(){
  const box=$('nutritionAdvice'),out=$('nutritionSuggestions');
